@@ -90,8 +90,9 @@ for (const value of [undefined, null, "", "1", "true", "yes", "on"]) {
 }
 
 assert.match(MAINTENANCE_HTML, /noindex, nofollow/);
-assert.match(MAINTENANCE_HTML, /Site temporariamente indisponível/);
-assert.match(MAINTENANCE_HTML, /Em breve/);
+assert.match(MAINTENANCE_HTML, /Site temporarily unavailable/);
+assert.match(MAINTENANCE_HTML, /Coming soon/);
+assert.match(MAINTENANCE_HTML, /<html lang="en">/);
 assert.equal(MAINTENANCE_ROBOTS, "noindex, nofollow");
 
 console.log("maintenance allowlist ok");

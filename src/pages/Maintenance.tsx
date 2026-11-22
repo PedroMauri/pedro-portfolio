@@ -8,7 +8,7 @@ import {
 export default function Maintenance() {
   return (
     <main className="grid min-h-screen place-items-center bg-[#f4f9fa] px-8 text-center text-[#0b0b0b]">
-      <Helmet htmlAttributes={{ lang: "pt" }}>
+      <Helmet htmlAttributes={{ lang: "en" }}>
         <title>{MAINTENANCE_TITLE}</title>
         <meta name="robots" content={MAINTENANCE_ROBOTS} />
         <meta name="googlebot" content={MAINTENANCE_ROBOTS} />

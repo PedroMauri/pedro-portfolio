@@ -1,7 +1,7 @@
 /** Shared by the Vercel middleware, the Vite dev/preview gate, and the React app. */
 
-export const MAINTENANCE_EYEBROW = "Em breve";
-export const MAINTENANCE_TITLE = "Site temporariamente indisponível";
+export const MAINTENANCE_EYEBROW = "Coming soon";
+export const MAINTENANCE_TITLE = "Site temporarily unavailable";
 export const MAINTENANCE_ROBOTS = "noindex, nofollow";
 
 const OFF_VALUES = new Set(["0", "false", "off", "no"]);
@@ -32,7 +32,7 @@ const EDGE_FILES = new Set([
 const DEV_SERVER_PREFIXES = ["/@", "/src", "/node_modules", "/.vite"];
 
 export const MAINTENANCE_HTML = `<!doctype html>
-<html lang="pt">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

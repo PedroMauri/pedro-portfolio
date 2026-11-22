@@ -1,6 +1,6 @@
 # Maintenance mode
 
-Public URLs show a minimal page: **Site temporariamente indisponível** / **Em breve**. That page sends `noindex, nofollow`.
+Public URLs show a minimal page: **Site temporarily unavailable** / **Coming soon**. That page sends `noindex, nofollow`.
 
 The admin area and the private pages it opens keep working. Nothing in auth, domains, or project settings is changed by this mode.
 
