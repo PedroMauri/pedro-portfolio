@@ -5,12 +5,10 @@ import type { CourseDay, ScriptLine, VocabItem } from "./types";
  * 1) MP3s em src/assets/french-audio + import.meta.glob — NUNCA só public/
  * 2) Player singleton com Promise resolvida no halt
  * 3) useSyncExternalStore com snapshot cacheado
- * 4) Um play por dia = lessonAudio + vocab recap + gramática
- * 5) Após editar textos: pnpm french-audio && reiniciar pnpm dev
- * 6) MOBILE: Web Audio API (AudioContext + BufferSource). Não usar HTMLAudioElement
- *    trocando src — no iOS o unlock do toque morre e a lição para após a 1ª frase longa.
- * 7) Entre clips: resume() + keep-alive + prefetch — senão dias sem cache (ter–dom) param
- *    no meio quando o AudioContext suspende durante o fetch.
+ * 4) Um play da semana = um único MP3 (scripts/build-french-lesson.mjs) num <audio>.
+ *    Não voltar a encadear clips com Web Audio ou trocando audio.src: o celular
+ *    suspende AudioContext e timers com a tela bloqueada, e o áudio morre.
+ * 5) Depois de editar textos: pnpm french-audio && pnpm french-lesson
  */
 
 const RECAP_INTRO = "Agora vamos recapitular o que aprendemos.";

@@ -1,8 +1,8 @@
 /**
- * Resolve course MP3s through Vite's asset pipeline (hashed URLs).
- *
- * IMPORTANTE: ficheiros em src/assets/french-audio — nunca depender só de public/.
- * (Bug: Vite no Windows servia HTML da SPA como se fosse MP3.)
+ * Resolve clip MP3s through Vite. The lesson player does not import this:
+ * playback uses the single week file from lessonAudio.ts. Kept so a rebuild
+ * of the clips can still be checked, and so public/ is not the source of truth.
+ * (Bug: Vite no Windows servia HTML da SPA para MP3 novo em public/.)
  */
 const week01Modules = import.meta.glob("../../assets/french-audio/week01/*.mp3", {
   eager: true,

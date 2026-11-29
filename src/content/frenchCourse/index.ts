@@ -1,3 +1,4 @@
+import type { ExamProgress } from "./gradeExam";
 import type { CourseWeek, WeekMeta } from "./types";
 import { week01 } from "./week01";
 
@@ -9,6 +10,7 @@ export type {
   QuizItem,
   WeekMeta,
 } from "./types";
+export type { ExamProgress, ExamMiss } from "./gradeExam";
 
 export { buildFullDayAudio, buildVocabRecapAudio, buildGrammarAudio, dayAudioRecapPhrases } from "./buildDayAudio";
 
@@ -39,6 +41,7 @@ export type DayProgress = {
 export type WeekProgress = {
   days: Partial<Record<string, DayProgress>>;
   weekComplete?: boolean;
+  exam?: ExamProgress;
 };
 
 export type CourseProgress = {
@@ -68,14 +71,15 @@ export function getWeek(weekNumber: number): CourseWeek | undefined {
   return frenchCourseWeeks.find((w) => w.week === weekNumber);
 }
 
-export function isDayComplete(day: DayProgress | undefined): boolean {
-  if (!day) return false;
-  return Boolean(day.audioDone && day.writingDone && day.quizDone);
+/** Segunda a sábado: o áudio chegou ao fim. Domingo: a prova escrita passou. */
+export function isDayComplete(dayId: string, progress: WeekProgress | undefined): boolean {
+  if (dayId === "sun") return Boolean(progress?.exam?.passed);
+  return Boolean(progress?.days[dayId]?.audioDone);
 }
 
 export function weekCompletionPercent(week: CourseWeek, progress: WeekProgress | undefined): number {
   const total = week.days.length;
   if (!progress || total === 0) return 0;
-  const done = week.days.filter((d) => isDayComplete(progress.days[d.id])).length;
+  const done = week.days.filter((day) => isDayComplete(day.id, progress)).length;
   return Math.round((done / total) * 100);
 }

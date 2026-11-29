@@ -7,9 +7,10 @@
  * 1) Saída OBRIGATÓRIA: src/assets/french-audio/weekXX (não public/).
  *    Vite no Windows às vezes serve HTML da SPA para ficheiros novos em public/.
  * 2) Depois de gerar: reiniciar `pnpm dev` + hard refresh.
- * 3) Player usa import.meta.glob (audioClips.ts) — manter ficheiros nesse pasta.
+ * 3) Os clips ficam em src/assets/french-audio. O site não toca um por um:
+ *    depois de gerar, rode `pnpm french-lesson` para o MP3 contínuo da semana.
  * 4) Sempre incluir: lessonAudio, vocabulário, gramática (title+points) e frases de recap.
- * 5) Um play por dia = lessonAudio + vocab + gramática (buildFullDayAudio).
+ * 5) Um play da semana = esse MP3 contínuo, não a fila de clips.
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
