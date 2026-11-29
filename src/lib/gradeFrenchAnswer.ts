@@ -1,0 +1,97 @@
+export type AnswerMatch = "exact" | "miss";
+
+export type GradedItem = {
+  id: string;
+  prompt: string;
+  answer: string;
+  review: string;
+  correct: boolean;
+  match: AnswerMatch;
+};
+
+export type ExamGrade = {
+  score: number;
+  total: number;
+  required: number;
+  passed: boolean;
+  items: GradedItem[];
+  /** Missed topics, in first-seen order. */
+  reviews: string[];
+};
+
+type ExamLike = {
+  passRatio: number;
+  items: {
+    id: string;
+    prompt: string;
+    accept: string[];
+    answer: string;
+    review: string;
+  }[];
+};
+
+/**
+ * Accents, case, apostrophes, hyphens, and punctuation do not change the grade.
+ * "Ça va ?" and "ca va" are the same answer. Short words are not fuzzy-matched,
+ * so six and dix stay different.
+ */
+export function normalizeFrenchAnswer(input: string): string {
+  return input
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/['’‘`´]/g, "")
+    .replace(/[-‐‑‒–—]/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function compact(value: string) {
+  return value.replace(/\s+/g, "");
+}
+
+export function matchFrenchAnswer(given: string, accept: string[]): AnswerMatch {
+  const norm = normalizeFrenchAnswer(given);
+  if (!norm) return "miss";
+  const targets = accept.map(normalizeFrenchAnswer).filter(Boolean);
+  if (targets.some((target) => target === norm || compact(target) === compact(norm))) {
+    return "exact";
+  }
+  return "miss";
+}
+
+export function requiredToPass(total: number, passRatio: number) {
+  if (total <= 0) return 0;
+  const ratio = passRatio > 0 && passRatio <= 1 ? passRatio : 0.75;
+  return Math.ceil(total * ratio);
+}
+
+export function gradeWeekExam(exam: ExamLike, answers: Record<string, string>): ExamGrade {
+  const items: GradedItem[] = exam.items.map((item) => {
+    const match = matchFrenchAnswer(answers[item.id] ?? "", item.accept);
+    return {
+      id: item.id,
+      prompt: item.prompt,
+      answer: item.answer,
+      review: item.review,
+      match,
+      correct: match !== "miss",
+    };
+  });
+  const score = items.filter((item) => item.correct).length;
+  const total = items.length;
+  const required = requiredToPass(total, exam.passRatio);
+  const reviews: string[] = [];
+  for (const item of items) {
+    if (!item.correct && !reviews.includes(item.review)) reviews.push(item.review);
+  }
+  return {
+    score,
+    total,
+    required,
+    passed: total > 0 && score >= required,
+    items,
+    reviews,
+  };
+}

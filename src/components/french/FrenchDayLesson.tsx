@@ -1,15 +1,23 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode } from "react";
 import { Check } from "lucide-react";
-import { DayPlayButton } from "@/components/french/SpeakButton";
 import { QuizBlock } from "@/components/french/QuizBlock";
-import { useFrenchSpeech } from "@/hooks/useFrenchSpeech";
-import { buildFullDayAudio, type CourseDay, type DayProgress } from "@/content/frenchCourse";
+import { lessonTrackFor } from "@/content/frenchCourse/lessonCatalog";
+import type { CourseDay, DayProgress } from "@/content/frenchCourse";
+import { useFrenchLessonCue } from "@/hooks/useFrenchLessonPlayer";
 
 type FrenchDayLessonProps = {
+  week: number;
   day: CourseDay;
   progress: DayProgress;
   onPatch: (patch: Partial<DayProgress>) => void;
 };
+
+const sectionLabel = {
+  review: "Revisão",
+  lesson: "Lição",
+  vocab: "Vocabulário",
+  grammar: "Gramática",
+} as const;
 
 function DoneToggle({
   checked,
@@ -25,9 +33,7 @@ function DoneToggle({
       type="button"
       onClick={() => onChange(!checked)}
       className={`mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
-        checked
-          ? "border-accent bg-accent-softer text-foreground"
-          : "border-border bg-card text-muted"
+        checked ? "border-accent bg-accent-softer text-foreground" : "border-border bg-card text-muted"
       }`}
     >
       <Check className={`size-3.5 ${checked ? "opacity-100" : "opacity-30"}`} aria-hidden />
@@ -45,10 +51,47 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function FrenchDayLesson({ day, progress, onPatch }: FrenchDayLessonProps) {
-  const { speaking, lineIndex } = useFrenchSpeech();
-  const fullAudio = useMemo(() => buildFullDayAudio(day), [day]);
+function DayScript({ week, dayId }: { week: number; dayId: string }) {
+  const track = lessonTrackFor(week, dayId);
+  const cue = useFrenchLessonCue();
+  const playingHere = cue.week === week && cue.dayId === dayId && cue.status !== "idle";
 
+  if (!track) {
+    return <p className="text-sm text-muted">O áudio contínuo deste dia ainda não está no site.</p>;
+  }
+
+  return (
+    <ol className="space-y-2">
+      {track.cues.map((line, index) => {
+        const active = playingHere && cue.cueIndex === index;
+        const previous = track.cues[index - 1];
+        const heading = !previous || previous.section !== line.section;
+        return (
+          <li
+            key={`${line.t}-${index}`}
+            aria-current={active ? "true" : undefined}
+            lang={line.lang === "fr" ? "fr" : "pt-BR"}
+            className={`scroll-mb-40 rounded-xl border px-4 py-3 text-sm leading-relaxed ${
+              active ? "border-foreground bg-accent-softer text-foreground" : "border-border bg-card text-foreground"
+            }`}
+          >
+            {heading ? (
+              <span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-accent-dark">
+                {sectionLabel[line.section]}
+              </span>
+            ) : null}
+            <span className="mr-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">
+              {line.lang === "pt" ? "PT" : "FR"}
+            </span>
+            {line.text}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function FrenchDayLesson({ week, day, progress, onPatch }: FrenchDayLessonProps) {
   return (
     <div>
       <div>
@@ -62,12 +105,9 @@ export function FrenchDayLesson({ day, progress, onPatch }: FrenchDayLessonProps
       <div className="mt-6 rounded-2xl border border-border bg-accent-softer px-5 py-5">
         <p className="text-sm font-medium text-foreground">Áudio da lição</p>
         <p className="mt-1 text-sm leading-relaxed text-muted">
-          Um único play: português explica, francês ensina; no final recapitula o vocabulário e
-          a gramática do dia. Ideal para academia ou carro.
+          O play fica fixo embaixo. Uma frase em francês, uma pausa para você repetir, depois o
+          sentido em português. No fim do dia o próximo começa sozinho — também com a tela apagada.
         </p>
-        <div className="mt-4">
-          <DayPlayButton lines={fullAudio} />
-        </div>
         <DoneToggle
           checked={Boolean(progress.audioDone)}
           label="Marcar áudio do dia como ouvido"
@@ -75,34 +115,17 @@ export function FrenchDayLesson({ day, progress, onPatch }: FrenchDayLessonProps
         />
       </div>
 
-      <Block title="Roteiro (acompanhe enquanto ouve)">
-        <ol className="space-y-2">
-          {fullAudio.map((line, i) => {
-            const active = speaking && lineIndex === i;
-            return (
-              <li
-                key={`${line.lang}-${i}-${line.text.slice(0, 24)}`}
-                className={`rounded-xl border px-4 py-3 text-sm leading-relaxed transition-colors ${
-                  active
-                    ? "border-foreground bg-accent-softer text-foreground"
-                    : "border-border bg-card text-foreground"
-                }`}
-              >
-                <span className="mr-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">
-                  {line.lang === "pt" ? "PT" : "FR"}
-                </span>
-                {line.text}
-              </li>
-            );
-          })}
-        </ol>
+      <Block title="Roteiro (acompanhe se a tela estiver ligada)">
+        <DayScript week={week} dayId={day.id} />
       </Block>
 
       <Block title="Vocabulário do dia">
         <ul className="divide-y divide-border rounded-xl border border-border">
           {day.vocab.map((item) => (
             <li key={item.fr} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
-              <span className="font-medium text-foreground">{item.fr}</span>
+              <span className="font-medium text-foreground" lang="fr">
+                {item.fr}
+              </span>
               <span className="text-sm text-muted">{item.pt}</span>
             </li>
           ))}
@@ -125,13 +148,13 @@ export function FrenchDayLesson({ day, progress, onPatch }: FrenchDayLessonProps
           </pre>
         ) : null}
         <label className="mt-4 block">
-          <span className="sr-only">Sua escrita</span>
+          <span className="text-sm font-medium text-foreground">Sua escrita (opcional, não é a prova da semana)</span>
           <textarea
             value={progress.writingText ?? ""}
-            onChange={(e) => onPatch({ writingText: e.target.value })}
+            onChange={(event) => onPatch({ writingText: event.target.value })}
             rows={6}
             placeholder="Escreva aqui…"
-            className="mt-1 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
         </label>
         <DoneToggle
@@ -141,7 +164,7 @@ export function FrenchDayLesson({ day, progress, onPatch }: FrenchDayLessonProps
         />
       </Block>
 
-      <Block title="Quiz do dia">
+      <Block title="Quiz do dia (opcional)">
         <QuizBlock
           items={day.quiz}
           onComplete={(quizScore, quizTotal) => onPatch({ quizDone: true, quizScore, quizTotal })}

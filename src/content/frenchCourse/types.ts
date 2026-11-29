@@ -49,6 +49,25 @@ export type CourseDay = {
   quiz: QuizItem[];
 };
 
+export type WeekExamItem = {
+  id: string;
+  /** Instruction in Portuguese. The answer is typed in French. */
+  prompt: string;
+  /** Accepted French answers. Accents, case, and punctuation are ignored. */
+  accept: string[];
+  /** Pretty French form shown after grading. */
+  answer: string;
+  /** What to restudy when this item is missed. */
+  review: string;
+};
+
+export type WeekExam = {
+  title: string;
+  /** Share of items required to pass, e.g. 0.75. */
+  passRatio: number;
+  items: WeekExamItem[];
+};
+
 export type CourseWeek = {
   week: number;
   phase: string;
@@ -59,6 +78,8 @@ export type CourseWeek = {
   checkpoint: string;
   days: CourseDay[];
   published: boolean;
+  /** Typed end-of-week test. Grades written French, not multiple choice. */
+  exam?: WeekExam;
 };
 
 export type WeekMeta = {

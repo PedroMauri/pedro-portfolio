@@ -1,16 +1,13 @@
 import type { CourseDay, ScriptLine, VocabItem } from "./types";
 
 /**
- * Regras anti-bug do áudio (não repetir nas próximas semanas):
- * 1) MP3s em src/assets/french-audio + import.meta.glob — NUNCA só public/
- * 2) Player singleton com Promise resolvida no halt
- * 3) useSyncExternalStore com snapshot cacheado
- * 4) Um play por dia = lessonAudio + vocab recap + gramática
- * 5) Após editar textos: pnpm french-audio && reiniciar pnpm dev
- * 6) MOBILE: Web Audio API (AudioContext + BufferSource). Não usar HTMLAudioElement
- *    trocando src — no iOS o unlock do toque morre e a lição para após a 1ª frase longa.
- * 7) Entre clips: resume() + keep-alive + prefetch — senão dias sem cache (ter–dom) param
- *    no meio quando o AudioContext suspende durante o fetch.
+ * Roteiro falado de um dia (lição + vocabulário + gramática).
+ *
+ * Tela bloqueada: NÃO tocar isto frase a frase com Web Audio, speechSynthesis
+ * ou um <audio> trocando src a cada clip. O browser suspende JavaScript e o
+ * AudioContext quando a tela apaga, e a lição morre no meio.
+ * O player usa um MP3 contínuo por dia (scripts/build-french-lessons.mjs)
+ * num único elemento <audio> + Media Session. Ver frenchLessonPlayer.ts.
  */
 
 const RECAP_INTRO = "Agora vamos recapitular o que aprendemos.";

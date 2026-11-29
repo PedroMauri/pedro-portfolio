@@ -8,6 +8,8 @@ export type {
   VocabItem,
   QuizItem,
   WeekMeta,
+  WeekExam,
+  WeekExamItem,
 } from "./types";
 
 export { buildFullDayAudio, buildVocabRecapAudio, buildGrammarAudio, dayAudioRecapPhrases } from "./buildDayAudio";
@@ -36,9 +38,20 @@ export type DayProgress = {
   writingText?: string;
 };
 
+export type StoredExam = {
+  passed: boolean;
+  bestScore: number;
+  lastScore: number;
+  total: number;
+  required: number;
+  reviews: string[];
+  at: string;
+};
+
 export type WeekProgress = {
   days: Partial<Record<string, DayProgress>>;
   weekComplete?: boolean;
+  exam?: StoredExam;
 };
 
 export type CourseProgress = {
@@ -68,9 +81,9 @@ export function getWeek(weekNumber: number): CourseWeek | undefined {
   return frenchCourseWeeks.find((w) => w.week === weekNumber);
 }
 
+/** A day counts as done when its continuous lesson has been heard. */
 export function isDayComplete(day: DayProgress | undefined): boolean {
-  if (!day) return false;
-  return Boolean(day.audioDone && day.writingDone && day.quizDone);
+  return Boolean(day?.audioDone);
 }
 
 export function weekCompletionPercent(week: CourseWeek, progress: WeekProgress | undefined): number {

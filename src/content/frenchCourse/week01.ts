@@ -1,4 +1,5 @@
 import type { CourseWeek, ScriptLine } from "./types";
+import { week01Exam } from "./week01Exam.ts";
 
 const pt = (text: string): ScriptLine => ({ lang: "pt", text });
 const fr = (text: string): ScriptLine => ({ lang: "fr", text });
@@ -19,6 +20,7 @@ export const week01: CourseWeek = {
   checkpoint:
     "Fazer um diálogo de 60 segundos: Bonjour → Je m’appelle… → Ça va ? → Merci, au revoir — sem português.",
   published: true,
+  exam: week01Exam,
   days: [
     {
       id: "mon",

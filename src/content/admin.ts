@@ -65,7 +65,7 @@ export const ADMIN_LINKS: AdminLink[] = [
   {
     to: FRENCH_STUDY_PATH,
     label: "French",
-    description: "In-page TEF Canada course — Week 1 live",
+    description: "Áudio contínuo (tela bloqueada) e prova escrita — /study/french",
   },
   {
     to: IMMIGRATION_PATH,
