@@ -23,6 +23,7 @@ import Maintenance from "@/pages/Maintenance";
 import NotFound from "@/pages/NotFound";
 import Privacy from "@/pages/Privacy";
 import PrivatePortfolio from "@/pages/PrivatePortfolio";
+import AdminJogo from "@/pages/AdminJogo";
 import Resume from "@/pages/Resume";
 import Wes from "@/pages/Wes";
 import WorkHistory from "@/pages/WorkHistory";
@@ -55,6 +56,8 @@ function RoutedShell() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/private-portfolio" element={<PrivatePortfolio />} />
+          <Route path="/admin/jogo" element={<AdminJogo />} />
+          <Route path="/admin/jogo/*" element={<AdminJogo />} />
           <Route path="/share/kanopi" element={<KanopiShare />} />
           <Route path="/study/french" element={<FrenchStudy />} />
           <Route path="/immigration" element={<Immigration />} />

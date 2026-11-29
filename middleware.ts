@@ -1,4 +1,5 @@
 import { next } from "@vercel/functions";
+import { handleAdminJogoRequest, isAdminJogoRequest } from "./src/lib/adminJogoGate.mjs";
 import {
   isEdgePassthrough,
   isMaintenanceDisabled,
@@ -22,12 +23,32 @@ function maintenanceResponse(): Response {
   });
 }
 
+function jogoFallback(): Response {
+  return new Response("The game is unavailable. Admin remains available.", {
+    status: 503,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "private, no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+    },
+  });
+}
+
 /**
  * Public URLs get the maintenance document.
- * Admin, private areas, and the files they load continue to the existing app.
- * Unexpected errors fail open so a bug here cannot lock /admin.
+ * The private game is handled first and never falls through to public files.
+ * Any other unexpected error fails open so a bug here cannot lock /admin.
  */
-export default function middleware(request: Request): Response {
+export default async function middleware(request: Request): Promise<Response> {
+  let jogoRequest = false;
+  try {
+    jogoRequest = isAdminJogoRequest(new URL(request.url).pathname);
+    if (jogoRequest) return await handleAdminJogoRequest(request);
+  } catch {
+    if (jogoRequest) return jogoFallback();
+    return next();
+  }
+
   try {
     if (isMaintenanceDisabled(process.env.VITE_MAINTENANCE_MODE)) {
       return next();

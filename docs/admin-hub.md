@@ -17,6 +17,7 @@ Not linked in public navigation. `noindex` + robots disallow.
 | Private portfolio | `/admin/private-portfolio` | Index of company-specific shares |
 | French | `/study/french` | Requires admin unlock; content next |
 | Immigration | `/immigration` | Index of program folders + documents |
+| Jogo do Henry & Davi | `/admin/jogo/` | Private family game. Files are not in this repo; see [admin-jogo.md](./admin-jogo.md) |
 
 ## Immigration
 

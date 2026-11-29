@@ -19,6 +19,8 @@ export type AdminLink = {
   description: string;
   external?: boolean;
   comingSoon?: boolean;
+  /** Full page load so middleware can serve the private game. */
+  fullPage?: boolean;
 };
 
 /** Company-specific private shares (application materials). */
@@ -69,5 +71,11 @@ export const ADMIN_LINKS: AdminLink[] = [
     to: IMMIGRATION_PATH,
     label: "Immigration",
     description: "Private immigration notes and materials",
+  },
+  {
+    to: "/admin/jogo/",
+    label: "Jogo do Henry & Davi",
+    description: "Private family game",
+    fullPage: true,
   },
 ];
