@@ -24,11 +24,12 @@ VITE_MAINTENANCE_MODE=0 npm run dev
 
 ## What stays available
 
-There is no Supabase, Firebase, OAuth, or `/api` route. Admin login is the existing password form on `/admin` (session storage). These paths stay on the normal app:
+There is no Supabase, Firebase, or OAuth. Admin login is the existing password form on `/admin` (session storage). `/api/admin-session` only sets the cookie used by the private game. These paths stay on the normal app:
 
 | Path | Why it stays |
 | --- | --- |
 | `/admin`, `/admin/private-portfolio` | Login and hub |
+| `/admin/jogo/` | Private game. Middleware serves it only with an admin session cookie. The game files are not in this repository. |
 | `/study/french` | French course linked from admin |
 | `/immigration` and everything under it | Immigration notes, documents, AAIP, Express Entry |
 | `/documents` and `/documents/*` | Older document links, plus the PDF and image files |

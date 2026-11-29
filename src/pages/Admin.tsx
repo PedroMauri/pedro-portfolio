@@ -6,9 +6,10 @@ import {
   ADMIN_LINKS,
   ADMIN_PASSWORD,
   ADMIN_STORAGE_KEY,
+  type AdminLink,
 } from "@/content/admin";
+import { closeAdminJogoSession, openAdminJogoSession } from "@/lib/adminJogoSessionClient";
 import { adminSeo } from "@/content/seo";
-import { cn } from "@/lib/utils";
 
 function AdminGate({ onUnlock }: { onUnlock: () => void }) {
   const [value, setValue] = useState("");
@@ -16,15 +17,16 @@ function AdminGate({ onUnlock }: { onUnlock: () => void }) {
   const errorId = useId();
   const titleId = useId();
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (value === ADMIN_PASSWORD) {
-      sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
-      setError(false);
-      onUnlock();
+    if (value !== ADMIN_PASSWORD) {
+      setError(true);
       return;
     }
-    setError(true);
+    await openAdminJogoSession(value);
+    sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
+    setError(false);
+    onUnlock();
   }
 
   return (
@@ -68,6 +70,37 @@ function AdminGate({ onUnlock }: { onUnlock: () => void }) {
   );
 }
 
+function AdminHubLink({ link }: { link: AdminLink }) {
+  const className =
+    "group flex items-start justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+  const content = (
+    <>
+      <div className="min-w-0">
+        <p className="text-base font-medium text-foreground">{link.label}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{link.description}</p>
+      </div>
+      <ArrowRight
+        className="mt-1 size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-dark"
+        aria-hidden="true"
+      />
+    </>
+  );
+
+  if (link.fullPage) {
+    return (
+      <a href={link.to} className={className}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={link.to} className={className}>
+      {content}
+    </Link>
+  );
+}
+
 function AdminHub({ onLogout }: { onLogout: () => void }) {
   return (
     <section className="mx-auto max-w-2xl px-5 py-16 sm:px-8 sm:py-24">
@@ -94,21 +127,7 @@ function AdminHub({ onLogout }: { onLogout: () => void }) {
       <ul className="mt-10 space-y-4">
         {ADMIN_LINKS.map((link) => (
           <li key={link.to}>
-            <Link
-              to={link.to}
-              className={cn(
-                "group flex items-start justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-              )}
-            >
-              <div className="min-w-0">
-                <p className="text-base font-medium text-foreground">{link.label}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{link.description}</p>
-              </div>
-              <ArrowRight
-                className="mt-1 size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-dark"
-                aria-hidden="true"
-              />
-            </Link>
+            <AdminHubLink link={link} />
           </li>
         ))}
       </ul>
@@ -129,6 +148,7 @@ export default function Admin() {
   function logout() {
     sessionStorage.removeItem(ADMIN_STORAGE_KEY);
     setUnlocked(false);
+    void closeAdminJogoSession();
   }
 
   return unlocked ? (
