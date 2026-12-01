@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import type { StoredExam } from "@/content/frenchCourse";
 import type { WeekExam as WeekExamData } from "@/content/frenchCourse";
-import { gradeWeekExam, requiredToPass } from "@/lib/gradeFrenchAnswer";
+import { gradeWeekExam, nextExamRecord, requiredToPass } from "@/lib/gradeFrenchAnswer";
 
 type WeekExamProps = {
   exam: WeekExamData;
@@ -20,15 +20,7 @@ export function WeekExam({ exam, saved, onSave }: WeekExamProps) {
     event.preventDefault();
     const next = gradeWeekExam(exam, answers);
     setGrade(next);
-    onSave({
-      passed: Boolean(saved?.passed) || next.passed,
-      bestScore: Math.max(saved?.bestScore ?? 0, next.score),
-      lastScore: next.score,
-      total: next.total,
-      required: next.required,
-      reviews: next.passed ? [] : next.reviews,
-      at: new Date().toISOString(),
-    });
+    onSave(nextExamRecord(saved, next, new Date().toISOString()));
   }
 
   useEffect(() => {
@@ -56,7 +48,7 @@ export function WeekExam({ exam, saved, onSave }: WeekExamProps) {
           {saved.passed
             ? `Você já passou. Melhor nota: ${saved.bestScore}/${saved.total}.`
             : `Última tentativa: ${saved.lastScore}/${saved.total}. Ainda não passou.`}
-          {!saved.passed && saved.reviews.length > 0 ? ` Revise: ${saved.reviews.join("; ")}.` : ""}
+          {saved.reviews.length > 0 ? ` Revise: ${saved.reviews.join("; ")}.` : ""}
         </p>
       ) : null}
 
@@ -64,6 +56,7 @@ export function WeekExam({ exam, saved, onSave }: WeekExamProps) {
         <ol className="space-y-5">
           {exam.items.map((item, index) => {
             const inputId = `${baseId}-${item.id}`;
+            const resultId = `${inputId}-result`;
             const result = grade?.items.find((row) => row.id === item.id);
             return (
               <li key={item.id}>
@@ -81,10 +74,13 @@ export function WeekExam({ exam, saved, onSave }: WeekExamProps) {
                   spellCheck={false}
                   lang="fr"
                   placeholder="em francês"
+                  aria-invalid={result ? !result.correct : undefined}
+                  aria-describedby={result ? resultId : undefined}
                   className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
                 {result ? (
                   <p
+                    id={resultId}
                     className={`mt-1.5 text-xs leading-relaxed ${result.correct ? "text-muted" : "text-red-600 dark:text-red-400"}`}
                   >
                     {result.correct

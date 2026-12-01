@@ -95,3 +95,31 @@ export function gradeWeekExam(exam: ExamLike, answers: Record<string, string>): 
     reviews,
   };
 }
+
+export type ExamRecord = {
+  passed: boolean;
+  bestScore: number;
+  lastScore: number;
+  total: number;
+  required: number;
+  /** Missed topics from the latest attempt, including a passing attempt. */
+  reviews: string[];
+  at: string;
+};
+
+/** Once passed, later attempts cannot take the pass away. Reviews always follow the latest attempt. */
+export function nextExamRecord(
+  previous: { passed?: boolean; bestScore?: number } | undefined,
+  grade: ExamGrade,
+  at: string,
+): ExamRecord {
+  return {
+    passed: Boolean(previous?.passed) || grade.passed,
+    bestScore: Math.max(previous?.bestScore ?? 0, grade.score),
+    lastScore: grade.score,
+    total: grade.total,
+    required: grade.required,
+    reviews: grade.reviews,
+    at,
+  };
+}

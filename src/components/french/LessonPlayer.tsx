@@ -48,6 +48,8 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
         <p
           className="mt-1 line-clamp-2 text-base font-medium leading-snug text-foreground"
           lang={player.cueLang === "fr" ? "fr" : "pt-BR"}
+          aria-live="polite"
+          aria-atomic="true"
         >
           {player.cueText || "Um play toca a lição e segue para a próxima, com a tela bloqueada."}
         </p>
@@ -70,11 +72,18 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
           onChange={(event) => frenchLessonPlayer.seekTo(Number(event.target.value))}
         />
 
-        {player.error ? <p className="mt-1 text-xs text-red-600 dark:text-red-400">{player.error}</p> : null}
+        {player.error ? (
+          <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            {player.error}
+          </p>
+        ) : null}
         {player.status === "ended" ? (
           <p className="mt-1 text-xs text-muted">
             Fim do áudio publicado.{" "}
-            <a className="font-medium text-foreground underline-offset-2 hover:underline" href="#prova">
+            <a
+              className="font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              href="#prova"
+            >
               Fazer a prova escrita
             </a>
           </p>
@@ -92,6 +101,7 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
           <button
             type="button"
             onPointerDown={() => frenchLessonPlayer.prime()}
+            aria-pressed={playing}
             onClick={() => {
               if (!playing) onFollow();
               frenchLessonPlayer.toggle();
@@ -114,6 +124,7 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
               onFollow();
               frenchLessonPlayer.next();
             }}
+            aria-label="Próxima lição"
             className="rounded-full border border-border bg-card px-2 py-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Próx.
