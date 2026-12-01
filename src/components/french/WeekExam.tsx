@@ -64,6 +64,7 @@ export function WeekExam({ exam, saved, onSave }: WeekExamProps) {
         <ol className="space-y-5">
           {exam.items.map((item, index) => {
             const inputId = `${baseId}-${item.id}`;
+            const resultId = `${inputId}-result`;
             const result = grade?.items.find((row) => row.id === item.id);
             return (
               <li key={item.id}>
@@ -81,10 +82,13 @@ export function WeekExam({ exam, saved, onSave }: WeekExamProps) {
                   spellCheck={false}
                   lang="fr"
                   placeholder="em francês"
+                  aria-invalid={result ? !result.correct : undefined}
+                  aria-describedby={result ? resultId : undefined}
                   className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
                 {result ? (
                   <p
+                    id={resultId}
                     className={`mt-1.5 text-xs leading-relaxed ${result.correct ? "text-muted" : "text-red-600 dark:text-red-400"}`}
                   >
                     {result.correct

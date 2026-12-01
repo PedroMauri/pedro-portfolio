@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { QuizBlock } from "@/components/french/QuizBlock";
 import { lessonTrackFor } from "@/content/frenchCourse/lessonCatalog";
@@ -31,6 +31,7 @@ function DoneToggle({
   return (
     <button
       type="button"
+      aria-pressed={checked}
       onClick={() => onChange(!checked)}
       className={`mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
         checked ? "border-accent bg-accent-softer text-foreground" : "border-border bg-card text-muted"
@@ -51,40 +52,75 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+function ScriptCue({
+  active,
+  heading,
+  lang,
+  section,
+  text,
+}: {
+  active: boolean;
+  heading: boolean;
+  lang: "pt" | "fr";
+  section: keyof typeof sectionLabel;
+  text: string;
+}) {
+  return (
+    <li
+      aria-current={active ? "step" : undefined}
+      lang={lang === "fr" ? "fr" : "pt-BR"}
+      className={`scroll-mb-64 rounded-xl border px-4 py-3 text-sm leading-relaxed ${
+        active ? "border-foreground bg-accent-softer text-foreground" : "border-border bg-card text-foreground"
+      }`}
+    >
+      {heading ? (
+        <span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-accent-dark">
+          {sectionLabel[section]}
+        </span>
+      ) : null}
+      <span className="mr-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">
+        {lang === "pt" ? "PT" : "FR"}
+      </span>
+      {text}
+    </li>
+  );
+}
+
 function DayScript({ week, dayId }: { week: number; dayId: string }) {
   const track = lessonTrackFor(week, dayId);
   const cue = useFrenchLessonCue();
+  const listRef = useRef<HTMLOListElement>(null);
   const playingHere = cue.week === week && cue.dayId === dayId && cue.status !== "idle";
+
+  useEffect(() => {
+    if (!playingHere || cue.cueIndex < 0) return;
+    const node = listRef.current?.querySelector<HTMLElement>("[aria-current='step']");
+    if (!node || !listRef.current) return;
+    const playerClearance = 240;
+    const listRect = listRef.current.getBoundingClientRect();
+    const readingScript = listRect.bottom > 80 && listRect.top < window.innerHeight - playerClearance;
+    if (!readingScript) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [playingHere, cue.cueIndex]);
 
   if (!track) {
     return <p className="text-sm text-muted">O áudio contínuo deste dia ainda não está no site.</p>;
   }
 
   return (
-    <ol className="space-y-2">
+    <ol ref={listRef} className="space-y-2">
       {track.cues.map((line, index) => {
-        const active = playingHere && cue.cueIndex === index;
         const previous = track.cues[index - 1];
-        const heading = !previous || previous.section !== line.section;
         return (
-          <li
+          <ScriptCue
             key={`${line.t}-${index}`}
-            aria-current={active ? "true" : undefined}
-            lang={line.lang === "fr" ? "fr" : "pt-BR"}
-            className={`scroll-mb-40 rounded-xl border px-4 py-3 text-sm leading-relaxed ${
-              active ? "border-foreground bg-accent-softer text-foreground" : "border-border bg-card text-foreground"
-            }`}
-          >
-            {heading ? (
-              <span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-accent-dark">
-                {sectionLabel[line.section]}
-              </span>
-            ) : null}
-            <span className="mr-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">
-              {line.lang === "pt" ? "PT" : "FR"}
-            </span>
-            {line.text}
-          </li>
+            active={playingHere && cue.cueIndex === index}
+            heading={!previous || previous.section !== line.section}
+            lang={line.lang}
+            section={line.section}
+            text={line.text}
+          />
         );
       })}
     </ol>

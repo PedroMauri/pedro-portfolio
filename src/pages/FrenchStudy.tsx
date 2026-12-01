@@ -163,7 +163,14 @@ export default function FrenchStudy() {
           </div>
           <p className="text-2xl font-medium text-foreground">{percent}%</p>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-card">
+        <div
+          className="mt-3 h-2 overflow-hidden rounded-full bg-card"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          aria-label={`Semana ${week.week}: ${completedDays} de ${week.days.length} dias ouvidos`}
+        >
           <div className="h-full rounded-full bg-foreground transition-[width]" style={{ width: `${percent}%` }} />
         </div>
         <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted">
@@ -177,21 +184,30 @@ export default function FrenchStudy() {
         </p>
         <a
           href="#prova"
-          className="mt-3 inline-flex text-sm font-medium text-foreground underline-offset-4 hover:underline"
+          className="mt-3 inline-flex text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           Ir para a prova escrita
         </a>
       </div>
 
-      <div id="dias" className="mt-8 flex gap-2 overflow-x-auto pb-1">
+      <div id="dias" role="group" aria-label="Dias da semana" className="mt-8 flex gap-2 overflow-x-auto pb-1">
         {week.days.map((day) => {
           const done = isDayComplete(weekProgress.days[day.id]);
           const active = day.id === activeDay.id;
           const playing = day.id === playingDayId;
+          const status = [
+            day.label,
+            playing ? "tocando agora" : "",
+            done ? "ouvido" : "ainda não ouvido",
+          ]
+            .filter(Boolean)
+            .join(", ");
           return (
             <button
               key={day.id}
               type="button"
+              aria-pressed={active}
+              aria-label={status}
               onClick={() => {
                 followRef.current = false;
                 setPinned(true);
@@ -217,7 +233,7 @@ export default function FrenchStudy() {
         <button
           type="button"
           onClick={followPlayback}
-          className="mt-3 text-sm font-medium text-foreground underline-offset-4 hover:underline"
+          className="mt-3 text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           Você está lendo outro dia. O áudio continua. Acompanhar o áudio
         </button>
@@ -269,8 +285,9 @@ export default function FrenchStudy() {
       <section className="mt-12">
         <button
           type="button"
+          aria-expanded={showTargets}
           onClick={() => setShowTargets((value) => !value)}
-          className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+          className="text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           {showTargets ? "Ocultar" : "Mostrar"} metas TEF NCLC 7 e nota CRS
         </button>
@@ -283,17 +300,18 @@ export default function FrenchStudy() {
             </p>
             <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[24rem] text-left text-sm">
+                <caption className="sr-only">Pontuação mínima do TEF Canada para NCLC 7</caption>
                 <thead>
                   <tr className="border-b border-border bg-card">
-                    <th className="px-4 py-3 font-medium">Skill</th>
-                    <th className="px-4 py-3 font-medium">Mín. NCLC 7</th>
-                    <th className="px-4 py-3 font-medium">/ máx</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Skill</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Mín. NCLC 7</th>
+                    <th scope="col" className="px-4 py-3 font-medium">/ máx</th>
                   </tr>
                 </thead>
                 <tbody>
                   {tefNclc7Scores.map((row) => (
                     <tr key={row.skill} className="border-b border-border last:border-b-0">
-                      <td className="px-4 py-3">{row.skill}</td>
+                      <th scope="row" className="px-4 py-3 text-left font-medium">{row.skill}</th>
                       <td className="px-4 py-3 font-medium">{row.min}</td>
                       <td className="px-4 py-3 text-muted">{row.max}</td>
                     </tr>
