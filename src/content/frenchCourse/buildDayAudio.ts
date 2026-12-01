@@ -8,6 +8,8 @@ import type { CourseDay, ScriptLine, VocabItem } from "./types";
  * AudioContext quando a tela apaga, e a lição morre no meio.
  * O player usa um MP3 contínuo por dia (scripts/build-french-lessons.mjs)
  * num único elemento <audio> + Media Session. Ver frenchLessonPlayer.ts.
+ * As vozes são neurais (fr-FR e pt-BR), geradas nesse script. Não volte ao
+ * Google Translate TTS: ele engole números e soa robótico.
  */
 
 const RECAP_INTRO = "Agora vamos recapitular o que aprendemos.";

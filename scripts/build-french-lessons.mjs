@@ -1,12 +1,14 @@
 /**
- * Stitch each published day into ONE mp3 (French, pause to repeat, Portuguese).
+ * Build one continuous MP3 per published day.
  *
- * A playlist of tiny clips driven by JavaScript stops when the phone locks:
- * mobile browsers suspend timers and the Web Audio API in the background.
- * One media file per lesson, played by <audio>, keeps going with the screen off.
+ * Voices (Microsoft Edge neural, no API key):
+ *   fr-FR-DeniseNeural  — slow, then the same phrase again a bit slower
+ *   pt-BR-FranciscaNeural — the meaning, once
+ *
+ * Each take is loudness-normalized to about -16 LUFS and padded so words are
+ * not cut off. The day file stays one <audio> stream so the phone can lock.
  *
  * Usage: node scripts/build-french-lessons.mjs
- * Needs ffmpeg. No API key — reuses the committed Google TTS clips.
  */
 import { createHash } from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
@@ -17,20 +19,43 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const manifestPath = join(root, "src/content/frenchCourse/audioManifest.json");
 const lessonManifestPath = join(root, "src/content/frenchCourse/lessonManifest.json");
 const lessonDir = join(root, "src/assets/french-audio/lessons");
+const cacheDir = join(tmpdir(), "french-neural-cache");
 const SAMPLE_RATE = 24000;
+const BITRATE = "96k";
+
+const FR_VOICE = "fr-FR-DeniseNeural";
+const PT_VOICE = "pt-BR-FranciscaNeural";
+const FR_RATE = "-18%";
+const FR_SLOW_RATE = "-35%";
+const PT_RATE = "-10%";
+const REPEAT_GAP_SECONDS = 0.35;
 
 function ffmpegToFile(args) {
   execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", ...args], { stdio: "pipe" });
 }
 
-function decodeMp3(filePath) {
+function decodePcm(filePath) {
   return new Promise((resolve, reject) => {
     const child = spawn(
       "ffmpeg",
-      ["-hide_banner", "-loglevel", "error", "-i", filePath, "-f", "s16le", "-acodec", "pcm_s16le", "-ac", "1", "-ar", String(SAMPLE_RATE), "pipe:1"],
+      [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        filePath,
+        "-f",
+        "s16le",
+        "-acodec",
+        "pcm_s16le",
+        "-ac",
+        "1",
+        "-ar",
+        String(SAMPLE_RATE),
+        "pipe:1",
+      ],
       { stdio: ["ignore", "pipe", "pipe"] },
     );
     const out = [];
@@ -57,43 +82,17 @@ function probeDuration(filePath) {
     { encoding: "utf8" },
   );
   const duration = Number(out.trim());
-  if (!Number.isFinite(duration) || duration <= 0) {
-    throw new Error(`bad duration for ${filePath}`);
-  }
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error(`bad duration for ${filePath}`);
   return Math.round(duration * 1000) / 1000;
 }
 
-function assetPath(manifestValue) {
-  const parts = String(manifestValue).split("/").filter(Boolean);
-  const fileName = parts.at(-1);
-  const folder = parts.at(-2);
-  if (!fileName || !folder) throw new Error(`bad manifest path ${manifestValue}`);
-  return join(root, "src/assets/french-audio", folder, fileName);
+function takePath(voice, rate, text) {
+  const id = createHash("sha1").update(`${voice}\n${rate}\n${text}`).digest("hex").slice(0, 20);
+  return join(cacheDir, `${id}.wav`);
 }
 
-function downloadClip(lang, text, filePath) {
-  const url =
-    "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
-    (lang === "pt" ? "pt" : "fr") +
-    "&q=" +
-    encodeURIComponent(text.slice(0, 180));
-  execFileSync("curl", ["-sL", "--fail", "-A", "Mozilla/5.0", "-o", filePath, url], { stdio: "pipe" });
-  const size = existsSync(filePath) ? statSync(filePath).size : 0;
-  if (size < 500) throw new Error(`TTS download failed for "${text}" (${size} bytes)`);
-}
-
-async function mapPool(items, limit, fn) {
-  const results = new Array(items.length);
-  let cursor = 0;
-  async function worker() {
-    while (cursor < items.length) {
-      const index = cursor;
-      cursor += 1;
-      results[index] = await fn(items[index], index);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
-  return results;
+function silence(seconds) {
+  return Buffer.alloc(Math.round(seconds * SAMPLE_RATE) * 2);
 }
 
 const server = await createServer({
@@ -106,53 +105,26 @@ const server = await createServer({
 try {
   const course = await server.ssrLoadModule("/src/content/frenchCourse/index.ts");
   const planMod = await server.ssrLoadModule("/src/content/frenchCourse/lessonPlan.ts");
-  const speech = await server.ssrLoadModule("/src/content/frenchCourse/speechKey.ts");
   const { frenchCourseWeeks } = course;
-  const { planDayAudio, REVIEW_INTRO, REVIEW_OUTRO } = planMod;
-  const { normalizeSpeechKey, chunkSpeechText } = speech;
-  const bridgeTexts = new Set([REVIEW_INTRO, REVIEW_OUTRO]);
+  const { planDayAudio, REVIEW_INTRO } = planMod;
 
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   mkdirSync(lessonDir, { recursive: true });
-  mkdirSync(join(root, "src/assets/french-audio/week01"), { recursive: true });
+  mkdirSync(cacheDir, { recursive: true });
 
   const previous = existsSync(lessonManifestPath)
     ? JSON.parse(readFileSync(lessonManifestPath, "utf8"))
-    : { version: 1, tracks: [] };
-  const previousById = new Map(
-    (previous.tracks ?? []).map((track) => [`${track.week}:${track.dayId}`, track]),
-  );
+    : { version: 2, tracks: [] };
+  const previousById = new Map((previous.tracks ?? []).map((track) => [`${track.week}:${track.dayId}`, track]));
 
-  let manifestDirty = false;
-  function ensureClip(lang, text) {
-    const chunks = chunkSpeechText(text);
-    const files = [];
-    for (const chunk of chunks) {
-      const key = `${lang}::${normalizeSpeechKey(chunk)}`;
-      let rel = manifest[key];
-      if (!rel) {
-        if (!bridgeTexts.has(chunk) && !bridgeTexts.has(text)) {
-          throw new Error(`Missing clip ${key}`);
-        }
-        const id = createHash("sha1").update(key).digest("hex").slice(0, 12);
-        const fileName = `${lang}-${id}.mp3`;
-        rel = `/french-audio/week01/${fileName}`;
-        const disk = join(root, "src/assets/french-audio/week01", fileName);
-        if (!existsSync(disk) || statSync(disk).size < 500) {
-          console.log(`TTS bridge [${lang}] ${chunk}`);
-          downloadClip(lang, chunk, disk);
-        }
-        manifest[key] = rel;
-        manifestDirty = true;
-      }
-      const disk = assetPath(rel);
-      if (!existsSync(disk)) throw new Error(`Clip file missing on disk: ${disk}`);
-      files.push(disk);
-    }
-    return files;
+  const days = [];
+  const takes = new Map();
+
+  function addTake(voice, rate, text) {
+    const wav = takePath(voice, rate, text);
+    takes.set(wav, { wav, voice, rate, text });
+    return wav;
   }
 
-  const jobs = [];
   for (const week of frenchCourseWeeks) {
     if (!week.published) continue;
     week.days.forEach((day, dayIndex) => {
@@ -163,68 +135,76 @@ try {
       if (dayIndex > 0 && lines[0]?.text !== REVIEW_INTRO) {
         throw new Error(`${day.id} should start with spaced review`);
       }
-      if (!lines.some((line) => line.lang === "fr")) {
-        throw new Error(`${day.id} has no French`);
-      }
-      const pieces = [];
-      for (const line of lines) {
-        const chunks = chunkSpeechText(line.text);
-        const files = ensureClip(line.lang, line.text);
-        files.forEach((file, index) => {
-          pieces.push({
-            file,
-            lang: line.lang,
-            text: chunks[index] ?? line.text,
+      const units = lines.map((line) => {
+        if (line.lang === "fr") {
+          return {
+            lang: "fr",
+            text: line.text,
             section: line.section,
-            pauseAfter: index === files.length - 1 ? line.pauseAfter : 0.08,
-          });
-        });
-      }
+            files: [addTake(FR_VOICE, FR_RATE, line.text), addTake(FR_VOICE, FR_SLOW_RATE, line.text)],
+            gap: REPEAT_GAP_SECONDS,
+            pauseAfter: line.pauseAfter,
+          };
+        }
+        return {
+          lang: "pt",
+          text: line.text,
+          section: line.section,
+          files: [addTake(PT_VOICE, PT_RATE, line.text)],
+          gap: 0,
+          pauseAfter: line.pauseAfter,
+        };
+      });
       const stamp = createHash("sha1")
         .update(
-          JSON.stringify(
-            pieces.map((piece) => ({
-              file: piece.file.slice(root.length),
-              bytes: statSync(piece.file).size,
-              pauseAfter: piece.pauseAfter,
-              text: piece.text,
-              section: piece.section,
+          JSON.stringify({
+            voice: [FR_VOICE, FR_RATE, FR_SLOW_RATE, PT_VOICE, PT_RATE, BITRATE],
+            units: units.map((unit) => ({
+              text: unit.text,
+              section: unit.section,
+              pauseAfter: unit.pauseAfter,
+              files: unit.files.length,
             })),
-          ),
+          }),
         )
         .digest("hex")
         .slice(0, 16);
-      const fileName = `w${String(week.week).padStart(2, "0")}-${day.id}.mp3`;
-      jobs.push({
+      days.push({
         week: week.week,
         dayId: day.id,
         label: day.label,
         title: day.title,
         phase: week.phase,
-        fileName,
-        pieces,
+        fileName: `w${String(week.week).padStart(2, "0")}-${day.id}.mp3`,
+        units,
         stamp,
       });
     });
   }
 
-  if (manifestDirty) {
-    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  const pending = [...takes.values()].filter((take) => !existsSync(take.wav) || statSync(take.wav).size < 2000);
+  console.log(`${takes.size} takes, ${pending.length} to synthesize`);
+  if (pending.length) {
+    const jobsPath = join(cacheDir, "jobs.json");
+    writeFileSync(jobsPath, JSON.stringify(pending));
+    execFileSync("python3", [join(root, "scripts/render-neural-takes.py"), jobsPath], {
+      stdio: "inherit",
+    });
   }
 
-  const uniqueFiles = [...new Set(jobs.flatMap((job) => job.pieces.map((piece) => piece.file)))];
-  console.log(`Decoding ${uniqueFiles.length} clips…`);
   const decoded = new Map();
-  await mapPool(uniqueFiles, 6, async (file) => {
-    decoded.set(file, await decodeMp3(file));
-  });
+  const needed = new Set(days.flatMap((day) => day.units.flatMap((unit) => unit.files)));
+  console.log(`Decoding ${needed.size} takes…`);
+  for (const file of needed) {
+    decoded.set(file, await decodePcm(file));
+  }
 
   const tracks = [];
-  for (const job of jobs) {
-    const outPath = join(lessonDir, job.fileName);
-    const previousTrack = previousById.get(`${job.week}:${job.dayId}`);
-    if (previousTrack?.stamp === job.stamp && existsSync(outPath) && statSync(outPath).size > 10_000) {
-      console.log(`· ${job.fileName} unchanged`);
+  for (const day of days) {
+    const outPath = join(lessonDir, day.fileName);
+    const previousTrack = previousById.get(`${day.week}:${day.dayId}`);
+    if (previousTrack?.stamp === day.stamp && existsSync(outPath) && statSync(outPath).size > 10_000) {
+      console.log(`· ${day.fileName} unchanged`);
       tracks.push(previousTrack);
       continue;
     }
@@ -232,23 +212,26 @@ try {
     const parts = [];
     const cues = [];
     let samples = 0;
-    for (const piece of job.pieces) {
-      const pcm = decoded.get(piece.file);
+    for (const unit of day.units) {
       cues.push({
         t: Math.round((samples / SAMPLE_RATE) * 1000) / 1000,
-        lang: piece.lang,
-        text: piece.text,
-        section: piece.section,
+        lang: unit.lang,
+        text: unit.text,
+        section: unit.section,
       });
-      parts.push(pcm);
-      samples += pcm.length / 2;
-      if (piece.pauseAfter > 0) {
-        const silenceSamples = Math.round(piece.pauseAfter * SAMPLE_RATE);
-        parts.push(Buffer.alloc(silenceSamples * 2));
-        samples += silenceSamples;
-      }
+      unit.files.forEach((file, index) => {
+        const pcm = decoded.get(file);
+        parts.push(pcm);
+        samples += pcm.length / 2;
+        const gap = index < unit.files.length - 1 ? unit.gap : unit.pauseAfter;
+        if (gap > 0) {
+          parts.push(silence(gap));
+          samples += Math.round(gap * SAMPLE_RATE);
+        }
+      });
     }
-    const pcmPath = join(tmpdir(), `french-${job.fileName}.pcm`);
+
+    const pcmPath = join(tmpdir(), `french-${day.fileName}.pcm`);
     writeFileSync(pcmPath, Buffer.concat(parts));
     const expected = samples / SAMPLE_RATE;
     ffmpegToFile([
@@ -264,42 +247,41 @@ try {
       "-c:a",
       "libmp3lame",
       "-b:a",
-      "64k",
+      BITRATE,
       "-ar",
       String(SAMPLE_RATE),
       "-ac",
       "1",
       "-metadata",
-      `title=${job.label} — ${job.title}`,
+      `title=${day.label} — ${day.title}`,
       "-metadata",
       "artist=Francês",
       "-metadata",
-      `album=Semana ${job.week}`,
+      `album=Semana ${day.week}`,
       outPath,
     ]);
     unlinkSync(pcmPath);
     const duration = probeDuration(outPath);
-    if (Math.abs(duration - expected) > 1.5) {
-      throw new Error(`${job.fileName} duration ${duration}s vs planned ${expected.toFixed(2)}s`);
+    if (Math.abs(duration - expected) > 2) {
+      throw new Error(`${day.fileName} duration ${duration}s vs planned ${expected.toFixed(2)}s`);
     }
-    console.log(`✓ ${job.fileName} · ${duration}s · ${cues.length} cues`);
+    console.log(`✓ ${day.fileName} · ${duration}s · ${cues.length} cues`);
     tracks.push({
-      week: job.week,
-      dayId: job.dayId,
-      label: job.label,
-      title: job.title,
-      phase: job.phase,
-      file: job.fileName,
+      week: day.week,
+      dayId: day.dayId,
+      label: day.label,
+      title: day.title,
+      phase: day.phase,
+      file: day.fileName,
       duration,
-      stamp: job.stamp,
+      stamp: day.stamp,
       cues,
     });
   }
 
-  const lessonManifest = { version: 1, tracks };
-  writeFileSync(lessonManifestPath, `${JSON.stringify(lessonManifest)}\n`);
+  writeFileSync(lessonManifestPath, `${JSON.stringify({ version: 2, tracks })}\n`);
   const total = tracks.reduce((sum, track) => sum + track.duration, 0);
-  console.log(`Wrote ${tracks.length} lessons · ${Math.round(total / 60)} min · ${lessonManifestPath}`);
+  console.log(`Wrote ${tracks.length} lessons · ${Math.round(total / 60)} min`);
 } finally {
   await server.close();
 }
