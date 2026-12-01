@@ -6,9 +6,11 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const grade = await import(pathToFileURL(join(root, "src/lib/gradeFrenchAnswer.ts")).href);
 const resume = await import(pathToFileURL(join(root, "src/lib/frenchResume.ts")).href);
+const quiz = await import(pathToFileURL(join(root, "src/lib/quizSession.ts")).href);
 
 const { normalizeFrenchAnswer, matchFrenchAnswer, gradeWeekExam, requiredToPass } = grade;
 const { resumePoint } = resume;
+const { nextQuizSession, quizItemIds } = quiz;
 
 assert.equal(normalizeFrenchAnswer("  Ça   VA ? "), "ca va");
 assert.equal(normalizeFrenchAnswer("Je m’appelle Pedro."), "je mappelle pedro");
@@ -51,5 +53,17 @@ assert.deepEqual(resumePoint([100, 100, 100], 0, 40), { index: 0, time: 40, fini
 assert.deepEqual(resumePoint([100, 100, 100], 0, 99), { index: 1, time: 0, finished: false });
 assert.deepEqual(resumePoint([100, 100], 1, 99), { index: 1, time: 0, finished: true });
 assert.deepEqual(resumePoint([], 0, 0), { index: 0, time: 0, finished: true });
+
+const monday = [{ id: "w1d1-q1" }, { id: "w1d1-q2" }];
+const tuesday = [{ id: "w1d2-q1" }, { id: "w1d2-q2" }];
+const mondaySession = {
+  itemIds: quizItemIds(monday),
+  answers: { "w1d1-q1": 1 },
+  submitted: true,
+};
+assert.equal(nextQuizSession(mondaySession, monday), mondaySession);
+const tuesdaySession = nextQuizSession(mondaySession, tuesday);
+assert.deepEqual(tuesdaySession, { itemIds: quizItemIds(tuesday), answers: {}, submitted: false });
+assert.notEqual(tuesdaySession.itemIds, mondaySession.itemIds);
 
 console.log("french grade + resume tests passed");

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { QuizItem } from "@/content/frenchCourse";
+import { nextQuizSession, quizItemIds, type QuizSession } from "@/lib/quizSession";
 
 type QuizBlockProps = {
   items: QuizItem[];
@@ -7,8 +8,14 @@ type QuizBlockProps = {
 };
 
 export function QuizBlock({ items, onComplete }: QuizBlockProps) {
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [session, setSession] = useState<QuizSession>(() => ({
+    itemIds: quizItemIds(items),
+    answers: {},
+    submitted: false,
+  }));
+  const aligned = nextQuizSession(session, items);
+  if (aligned !== session) setSession(aligned);
+  const { answers, submitted } = aligned;
 
   const score = useMemo(() => {
     if (!submitted) return 0;
@@ -21,7 +28,7 @@ export function QuizBlock({ items, onComplete }: QuizBlockProps) {
 
   function handleSubmit() {
     if (!allAnswered) return;
-    setSubmitted(true);
+    setSession((prev) => ({ ...nextQuizSession(prev, items), submitted: true }));
     const nextScore = items.reduce((acc, item) => {
       return acc + (answers[item.id] === item.correctIndex ? 1 : 0);
     }, 0);
@@ -29,8 +36,7 @@ export function QuizBlock({ items, onComplete }: QuizBlockProps) {
   }
 
   function handleReset() {
-    setAnswers({});
-    setSubmitted(false);
+    setSession((prev) => ({ ...nextQuizSession(prev, items), answers: {}, submitted: false }));
   }
 
   return (
@@ -64,7 +70,15 @@ export function QuizBlock({ items, onComplete }: QuizBlockProps) {
                       name={item.id}
                       checked={selected}
                       disabled={submitted}
-                      onChange={() => setAnswers((prev) => ({ ...prev, [item.id]: index }))}
+                      onChange={() =>
+                        setSession((prev) => {
+                          const current = nextQuizSession(prev, items);
+                          return {
+                            ...current,
+                            answers: { ...current.answers, [item.id]: index },
+                          };
+                        })
+                      }
                     />
                     <span>{option}</span>
                   </label>
