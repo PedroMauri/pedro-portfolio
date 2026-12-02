@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# Pedro Mauri
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Personal site for [pedromauri.com](https://pedromauri.com). React, TypeScript, and Vite. Production deploys from `main`.
 
-Currently, two official plugins are available:
+While maintenance mode is on, `/` shows a holding page (**Site temporarily unavailable**). Admin and the private pages it opens stay available. See [docs/maintenance-mode.md](docs/maintenance-mode.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Private areas
 
-## React Compiler
+`/admin` is the hub. It links to the French course, immigration documents, company shares, and the family game. See [docs/admin-hub.md](docs/admin-hub.md) and [docs/admin-jogo.md](docs/admin-jogo.md).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The French course lives at `/study/french`: week 1 (greetings) with continuous audio, and week 2 (the week and a daily routine) with lessons, quizzes, and a written exam. See [docs/french-course.md](docs/french-course.md).
 
-## Expanding the Oxlint configuration
+## Scripts
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+npm run test:french
+npm run test:documents
+node scripts/check-maintenance-mode.mjs
+node scripts/check-admin-jogo-gate.mjs
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`npm run dev` keeps maintenance on. For the public portfolio locally:
+
+```bash
+VITE_MAINTENANCE_MODE=0 npm run dev
+```
