@@ -1,32 +1,42 @@
-﻿import { Analytics } from "@vercel/analytics/react";
+﻿import { lazy, Suspense } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { Helmet } from "react-helmet-async";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { isMaintenanceDisabled, isMaintenanceExemptRoute } from "@/lib/maintenance-mode.mjs";
-import About from "@/pages/About";
 import Admin from "@/pages/Admin";
-import Aaip from "@/pages/Aaip";
-import CaseStudies from "@/pages/CaseStudies";
-import CaseStudyPage from "@/pages/CaseStudy";
-import Documents from "@/pages/Documents";
-import DocumentCategoryPage from "@/pages/DocumentCategoryPage";
-import DocumentPerson from "@/pages/DocumentPerson";
-import Education from "@/pages/Education";
-import FrenchStudy from "@/pages/FrenchStudy";
-import Home from "@/pages/Home";
-import IeltsEnglish from "@/pages/IeltsEnglish";
-import Immigration from "@/pages/Immigration";
-import ImmigrationFolder from "@/pages/ImmigrationFolder";
-import KanopiShare from "@/pages/KanopiShare";
 import Maintenance from "@/pages/Maintenance";
 import NotFound from "@/pages/NotFound";
-import Privacy from "@/pages/Privacy";
-import PrivatePortfolio from "@/pages/PrivatePortfolio";
 import AdminJogo from "@/pages/AdminJogo";
-import Resume from "@/pages/Resume";
-import Wes from "@/pages/Wes";
-import WorkHistory from "@/pages/WorkHistory";
+
+const About = lazy(() => import("@/pages/About"));
+const Aaip = lazy(() => import("@/pages/Aaip"));
+const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
+const CaseStudyPage = lazy(() => import("@/pages/CaseStudy"));
+const Documents = lazy(() => import("@/pages/Documents"));
+const DocumentCategoryPage = lazy(() => import("@/pages/DocumentCategoryPage"));
+const DocumentPerson = lazy(() => import("@/pages/DocumentPerson"));
+const Education = lazy(() => import("@/pages/Education"));
+const FrenchStudy = lazy(() => import("@/pages/FrenchStudy"));
+const Home = lazy(() => import("@/pages/Home"));
+const IeltsEnglish = lazy(() => import("@/pages/IeltsEnglish"));
+const Immigration = lazy(() => import("@/pages/Immigration"));
+const ImmigrationFolder = lazy(() => import("@/pages/ImmigrationFolder"));
+const KanopiShare = lazy(() => import("@/pages/KanopiShare"));
+const Privacy = lazy(() => import("@/pages/Privacy"));
+const PrivatePortfolio = lazy(() => import("@/pages/PrivatePortfolio"));
+const Resume = lazy(() => import("@/pages/Resume"));
+const Wes = lazy(() => import("@/pages/Wes"));
+const WorkHistory = lazy(() => import("@/pages/WorkHistory"));
+
+function RouteFallback() {
+  return (
+    <p className="px-5 py-16 text-sm text-muted" role="status">
+      Loading…
+    </p>
+  );
+}
 
 function LegacyProjectsRedirect() {
   const { slug } = useParams();
@@ -47,6 +57,7 @@ function RoutedShell() {
     <>
       <Helmet htmlAttributes={{ lang: "en" }} />
       <PageLayout>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/projects" element={<CaseStudies />} />
@@ -95,6 +106,7 @@ function RoutedShell() {
           <Route path="/contact" element={<Navigate to="/#get-in-touch" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </PageLayout>
     </>
   );
