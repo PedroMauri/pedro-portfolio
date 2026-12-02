@@ -1,17 +1,19 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import type { StoredExam } from "@/content/frenchCourse";
 import type { WeekExam as WeekExamData } from "@/content/frenchCourse";
-import { gradeWeekExam, nextExamRecord, requiredToPass } from "@/lib/gradeFrenchAnswer";
+import { gradeWeekExam, nextExamDraft, nextExamRecord, requiredToPass } from "@/lib/gradeFrenchAnswer";
 
 type WeekExamProps = {
   exam: WeekExamData;
   saved: StoredExam | undefined;
+  draft: Record<string, string> | undefined;
+  onDraft: (draft: Record<string, string>) => void;
   onSave: (result: StoredExam) => void;
 };
 
-export function WeekExam({ exam, saved, onSave }: WeekExamProps) {
+export function WeekExam({ exam, saved, draft, onDraft, onSave }: WeekExamProps) {
   const baseId = useId();
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>(draft ?? {});
   const [grade, setGrade] = useState<ReturnType<typeof gradeWeekExam> | null>(null);
   const required = requiredToPass(exam.items.length, exam.passRatio);
   const percent = Math.round(exam.passRatio * 100);
@@ -66,9 +68,11 @@ export function WeekExam({ exam, saved, onSave }: WeekExamProps) {
                 <input
                   id={inputId}
                   value={answers[item.id] ?? ""}
-                  onChange={(event) =>
-                    setAnswers((prev) => ({ ...prev, [item.id]: event.target.value }))
-                  }
+                  onChange={(event) => {
+                    const next = nextExamDraft(answers, item.id, event.target.value);
+                    setAnswers(next);
+                    onDraft(next);
+                  }}
                   autoCapitalize="off"
                   autoCorrect="off"
                   spellCheck={false}

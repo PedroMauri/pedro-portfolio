@@ -55,6 +55,7 @@ export default function FrenchStudy() {
   const patchWeek = useCallback((weekNumber: number, recipe: (days: WeekDays, exam: StoredExam | undefined) => {
     days: WeekDays;
     exam?: StoredExam;
+    examDraft?: Record<string, string>;
   }) => {
     setProgress((prev) => {
       const key = String(weekNumber);
@@ -68,6 +69,7 @@ export default function FrenchStudy() {
             ...prevWeek,
             days: nextWeek.days,
             exam: nextWeek.exam,
+            ...(nextWeek.examDraft !== undefined ? { examDraft: nextWeek.examDraft } : {}),
           },
         },
       };
@@ -312,6 +314,8 @@ export default function FrenchStudy() {
           key={week.week}
           exam={week.exam}
           saved={weekProgress.exam}
+          draft={weekProgress.examDraft}
+          onDraft={(examDraft) => patchWeek(week.week, (days, exam) => ({ days, exam, examDraft }))}
           onSave={(result) => patchWeek(week.week, (days) => ({ days, exam: result }))}
         />
       ) : null}

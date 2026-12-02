@@ -53,6 +53,8 @@ export type WeekProgress = {
   days: Partial<Record<string, DayProgress>>;
   weekComplete?: boolean;
   exam?: StoredExam;
+  /** In-progress written answers, so a reload does not clear the exam. */
+  examDraft?: Record<string, string>;
 };
 
 export type CourseProgress = {
