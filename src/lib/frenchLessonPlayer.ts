@@ -555,6 +555,11 @@ export const frenchLessonPlayer = {
     }
     if (trackIndex > 0) loadTrack(trackIndex - 1, 0, true);
   },
+  /** Start the previous day. Does not restart the lesson that is already playing. */
+  previousDay() {
+    if (trackIndex <= 0) return;
+    loadTrack(trackIndex - 1, 0, true);
+  },
   seekBy(delta: number) {
     const element = audio;
     const track = trackAt(trackIndex);

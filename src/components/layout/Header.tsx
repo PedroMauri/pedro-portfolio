@@ -1,4 +1,4 @@
-﻿import { useEffect, useId, useState } from "react";
+﻿import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { profile } from "@/content/profile";
@@ -13,12 +13,17 @@ const navItems = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    firstLinkRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -58,8 +63,9 @@ export function Header() {
           </nav>
 
           <button
+            ref={menuButtonRef}
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-border text-foreground md:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-border text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls={menuId}
@@ -73,11 +79,12 @@ export function Header() {
       {open ? (
         <div id={menuId} className="border-t border-border bg-accent-softer px-5 py-4 md:hidden">
           <nav className="flex flex-col items-end gap-1" aria-label="Mobile">
-            {navItems.map((item) => (
+            {navItems.map((item, index) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                ref={index === 0 ? firstLinkRef : undefined}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
                   cn(

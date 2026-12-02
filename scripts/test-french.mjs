@@ -8,7 +8,7 @@ const grade = await import(pathToFileURL(join(root, "src/lib/gradeFrenchAnswer.t
 const resume = await import(pathToFileURL(join(root, "src/lib/frenchResume.ts")).href);
 const quiz = await import(pathToFileURL(join(root, "src/lib/quizSession.ts")).href);
 
-const { normalizeFrenchAnswer, matchFrenchAnswer, gradeWeekExam, nextExamRecord, requiredToPass } = grade;
+const { normalizeFrenchAnswer, matchFrenchAnswer, gradeWeekExam, nextExamRecord, nextExamDraft, requiredToPass } = grade;
 const { resumePoint } = resume;
 const { nextQuizSession, quizItemIds } = quiz;
 
@@ -77,6 +77,12 @@ const savedPerfect = nextExamRecord(savedPartial, passed, "2026-12-02T00:00:00.0
 assert.equal(savedPerfect.passed, true);
 assert.equal(savedPerfect.bestScore, 4);
 assert.deepEqual(savedPerfect.reviews, []);
+assert.deepEqual(nextExamDraft(undefined, "w1-bonjour", "  Bonjour "), { "w1-bonjour": "  Bonjour " });
+assert.deepEqual(nextExamDraft({ "w1-bonjour": "Bonjour", "w1-sept": "sept" }, "w1-bonjour", "   "), {
+  "w1-sept": "sept",
+});
+assert.deepEqual(nextExamDraft({ "w1-sept": "sept" }, "w1-sept", "Sept"), { "w1-sept": "Sept" });
+
 const savedRetry = nextExamRecord(savedPerfect, failed, "2026-12-03T00:00:00.000Z");
 assert.equal(savedRetry.passed, true);
 assert.equal(savedRetry.bestScore, 4);
@@ -84,7 +90,13 @@ assert.equal(savedRetry.lastScore, 1);
 assert.ok(savedRetry.reviews.length > 0);
 
 const { week01Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week01Exam.ts")).href);
+const { week02Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week02Exam.ts")).href);
 const { week01 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week01.ts")).href);
+const { week02 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week02.ts")).href);
+const { lessonPlayAction } = await import(pathToFileURL(join(root, "src/lib/lessonPlayAction.ts")).href);
+const { dayIdForReviewLabel, examItemsForReviews } = await import(
+  pathToFileURL(join(root, "src/lib/frenchReview.ts")).href
+);
 
 function accepts(id, given) {
   const item = week01Exam.items.find((row) => row.id === id);
@@ -113,21 +125,77 @@ assert.equal(week01Exam.items.length, 33);
 assert.equal(requiredToPass(week01Exam.items.length, week01Exam.passRatio), 25);
 
 const reviewDays = new Set(["tue", "wed", "thu", "fri", "sat", "sun"]);
-for (const day of week01.days) {
-  assert.ok(day.quiz.length >= 3, day.id);
-  for (const question of day.quiz) {
-    assert.equal(typeof question.explain, "string", question.id);
-    assert.ok(question.explain.length > 20, question.id);
-    assert.ok(question.correctIndex >= 0 && question.correctIndex < question.options.length, question.id);
-    assert.equal(new Set(question.options).size, question.options.length, question.id);
-  }
-  if (reviewDays.has(day.id)) {
-    assert.equal(
-      day.quiz.some((question) => question.id.endsWith("-rev")),
-      true,
-      day.id,
-    );
+const publishedWeeks = [week01, week02].filter((week) => week.published);
+assert.ok(publishedWeeks.length >= 2, "week 2 should be published");
+for (const week of publishedWeeks) {
+  assert.equal(week.days.length, 7, `week ${week.week} days`);
+  assert.ok(week.exam && week.exam.items.length >= 20, `week ${week.week} exam`);
+  const ids = new Set();
+  for (const day of week.days) {
+    assert.ok(day.quiz.length >= 3, `${week.week} ${day.id}`);
+    assert.ok(day.lessonAudio.length > 15, `${week.week} ${day.id} lesson`);
+    assert.ok(day.vocab.length >= 4, `${week.week} ${day.id} vocab`);
+    for (const question of day.quiz) {
+      assert.equal(typeof question.explain, "string", question.id);
+      assert.ok(question.explain.length > 20, question.id);
+      assert.ok(question.correctIndex >= 0 && question.correctIndex < question.options.length, question.id);
+      assert.equal(new Set(question.options).size, question.options.length, question.id);
+      assert.equal(ids.has(question.id), false, question.id);
+      ids.add(question.id);
+    }
+    if (reviewDays.has(day.id)) {
+      assert.equal(
+        day.quiz.some((question) => question.id.endsWith("-rev")),
+        true,
+        `${week.week} ${day.id}`,
+      );
+    } else {
+      assert.equal(
+        day.quiz.some((question) => question.id.endsWith("-rev")),
+        false,
+        `${week.week} ${day.id} should not open with review`,
+      );
+    }
   }
 }
+
+assert.equal(week02Exam.items.length, 24);
+assert.equal(requiredToPass(week02Exam.items.length, week02Exam.passRatio), 18);
+function acceptsWeek2(id, given) {
+  const item = week02Exam.items.find((row) => row.id === id);
+  assert.ok(item, id);
+  return matchFrenchAnswer(given, item.accept);
+}
+assert.equal(acceptsWeek2("w2-lundi", "Lundi"), "exact");
+assert.equal(acceptsWeek2("w2-cestlundi", "Aujourd'hui, c'est lundi."), "exact");
+assert.equal(acceptsWeek2("w2-leve", "Je me leve"), "exact");
+assert.equal(acceptsWeek2("w2-vais", "Je vais au travail"), "exact");
+assert.equal(acceptsWeek2("w2-vais", "Je rentre à la maison"), "miss");
+assert.equal(acceptsWeek2("w2-bonnenuit", "Bonne nuit"), "exact");
+assert.equal(acceptsWeek2("w2-bonnenuit", "Bonsoir"), "miss");
+assert.equal(acceptsWeek2("w2-journee", "Le matin, je me lève. Puis je vais au travail."), "exact");
+assert.equal(acceptsWeek2("w2-petitdej", "je prends le petit déjeuner"), "exact");
+
+assert.equal(lessonPlayAction({ status: "playing", trackIndex: 1, hasResume: true }), "pause");
+assert.equal(lessonPlayAction({ status: "paused", trackIndex: 1, hasResume: true }), "resume");
+assert.equal(lessonPlayAction({ status: "idle", trackIndex: -1, hasResume: true }), "resume-saved");
+assert.equal(lessonPlayAction({ status: "idle", trackIndex: -1, hasResume: false }), "play-day");
+assert.equal(lessonPlayAction({ status: "ended", trackIndex: 6, hasResume: false }), "play-day");
+assert.equal(lessonPlayAction({ status: "paused", trackIndex: -1, hasResume: false }), "play-day");
+
+assert.equal(dayIdForReviewLabel("Segunda — cumprimentos"), "mon");
+assert.equal(dayIdForReviewLabel("Terça — je m'appelle"), "tue");
+assert.equal(dayIdForReviewLabel("Quinta — números"), "thu");
+assert.equal(dayIdForReviewLabel("Sábado — aujourd'hui"), "sat");
+assert.equal(dayIdForReviewLabel("Semana 1 — cumprimentos"), null);
+assert.equal(dayIdForReviewLabel(""), null);
+const missedNumbers = examItemsForReviews(week01Exam.items, ["Quinta — números"]);
+assert.ok(missedNumbers.length >= 4);
+assert.ok(missedNumbers.every((item) => item.review === "Quinta — números"));
+assert.equal(examItemsForReviews(week01Exam.items, []).length, 0);
+assert.equal(examItemsForReviews(week02Exam.items, ["não existe"]).length, 0);
+const missedMorning = examItemsForReviews(week02Exam.items, ["Terça — manhã"]);
+assert.ok(missedMorning.length >= 3);
+assert.equal(dayIdForReviewLabel(missedMorning[0].review), "tue");
 
 console.log("french grade + resume tests passed");

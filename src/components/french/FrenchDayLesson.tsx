@@ -109,7 +109,7 @@ function DayScript({ week, dayId }: { week: number; dayId: string }) {
   }
 
   return (
-    <ol ref={listRef} className="space-y-2">
+    <ol ref={listRef} className="space-y-2" aria-label="Roteiro da lição">
       {track.cues.map((line, index) => {
         const previous = track.cues[index - 1];
         return (

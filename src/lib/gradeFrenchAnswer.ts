@@ -107,6 +107,18 @@ export type ExamRecord = {
   at: string;
 };
 
+/** Drop blank lines so a cleared field does not stay in the saved draft. */
+export function nextExamDraft(
+  previous: Record<string, string> | undefined,
+  itemId: string,
+  value: string,
+): Record<string, string> {
+  const next = { ...(previous ?? {}) };
+  if (value.trim() === "") delete next[itemId];
+  else next[itemId] = value;
+  return next;
+}
+
 /** Once passed, later attempts cannot take the pass away. Reviews always follow the latest attempt. */
 export function nextExamRecord(
   previous: { passed?: boolean; bestScore?: number } | undefined,

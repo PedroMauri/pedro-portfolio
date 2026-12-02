@@ -48,7 +48,7 @@ Everything else, including `/`, `/about`, `/projects`, `/resume`, `/privacy`, `/
 
 Admin and the paths in the table call through to the existing site. The React app repeats the same rule so a click from `/admin` to Home does not reveal the portfolio without a new request.
 
-Trade-off: this is one Vite bundle. Opening `/admin` still downloads the JavaScript that contains the portfolio copy, because the admin screens live in that same bundle. Splitting the public pages out would be a larger change and is not required to stop normal visits to the public URLs. Case-study images under `/cases/` also stay reachable, because the Kanopi share uses those files.
+Opening `/admin` loads the login and the hub first. French lessons, immigration documents, case studies, and the other private screens are separate downloads, fetched when those pages open. The holding page for `/` is still the edge HTML and does not load the app. Case-study images under `/cases/` stay reachable, because the Kanopi share uses those files.
 
 The allowlist lives in `src/lib/maintenance-mode.mjs`. Check it with:
 
