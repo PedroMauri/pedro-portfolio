@@ -20,6 +20,7 @@ import {
 import { frenchStudyGoal, tefNclc7Scores } from "@/content/frenchStudy";
 import { ieltsEnglishScores } from "@/content/ieltsEnglish";
 import { frenchStudySeo } from "@/content/seo";
+import { lessonTrackFor } from "@/content/frenchCourse/lessonCatalog";
 import { frenchLessonPlayer, loadSavedLesson } from "@/lib/frenchLessonPlayer";
 
 export default function FrenchStudy() {
@@ -27,6 +28,7 @@ export default function FrenchStudy() {
   const followRef = useRef(true);
   const [pinned, setPinned] = useState(false);
   const [playingDayId, setPlayingDayId] = useState("");
+  const [playingWeek, setPlayingWeek] = useState(0);
   const [progress, setProgress] = useState<CourseProgress>(() => {
     const loaded = typeof window !== "undefined" ? loadCourseProgress() : { currentWeek: 1, weeks: {} };
     const saved = typeof window !== "undefined" ? loadSavedLesson() : null;
@@ -108,12 +110,21 @@ export default function FrenchStudy() {
     return frenchLessonPlayer.subscribeCue(() => {
       const cue = frenchLessonPlayer.getCueSnapshot();
       setPlayingDayId((current) => (current === cue.dayId ? current : cue.dayId));
+      setPlayingWeek((current) => (current === cue.week ? current : cue.week));
       if (!followRef.current || !cue.dayId || cue.status === "idle") return;
       const tabs = document.getElementById("dias");
       if (tabs) {
         const rect = tabs.getBoundingClientRect();
         const near = rect.bottom > 0 && rect.top < window.innerHeight * 0.7;
         if (!near) return;
+      }
+      if (cue.week) {
+        setProgress((prev) => {
+          if (prev.currentWeek === cue.week) return prev;
+          const next = { ...prev, currentWeek: cue.week };
+          saveCourseProgress(next);
+          return next;
+        });
       }
       setDayId((current) => (current === cue.dayId ? current : cue.dayId));
     });
@@ -128,8 +139,31 @@ export default function FrenchStudy() {
     followRef.current = true;
     setPinned(false);
     const snap = frenchLessonPlayer.getSnapshot();
+    if (snap.week) {
+      setProgress((prev) => {
+        if (prev.currentWeek === snap.week) return prev;
+        const next = { ...prev, currentWeek: snap.week };
+        saveCourseProgress(next);
+        return next;
+      });
+    }
     if (snap.dayId) setDayId(snap.dayId);
   }
+
+  function openWeek(weekNumber: number) {
+    if (!getWeek(weekNumber) || weekNumber === week.week) return;
+    followRef.current = false;
+    setPinned(true);
+    setDayId("mon");
+    setProgress((prev) => {
+      const next = { ...prev, currentWeek: weekNumber };
+      saveCourseProgress(next);
+      return next;
+    });
+  }
+
+  const weekHasAudio = week.days.some((day) => lessonTrackFor(week.week, day.id));
+  const nextPublished = frenchCourseRoadmap.find((item) => item.week > week.week && item.published);
 
   if (!unlocked) {
     return <Navigate to={ADMIN_PATH} replace />;
@@ -146,8 +180,10 @@ export default function FrenchStudy() {
         Francês · Semana {week.week}
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-        {week.title}. {week.theme}. Um play leva a semana inteira: francês, pausa para repetir,
-        português. A tela pode apagar. No fim, a prova é escrita.
+        {week.title}. {week.theme}.{" "}
+        {weekHasAudio
+          ? "Um play leva a semana inteira: francês, pausa para repetir, português. A tela pode apagar. No fim, a prova é escrita."
+          : "O áudio desta semana ainda não está gravado. Dá para ler, escrever, fazer o quiz e a prova escrita."}
       </p>
 
       <div className="mt-8 rounded-2xl border border-border bg-accent-softer px-5 py-4">
@@ -188,13 +224,22 @@ export default function FrenchStudy() {
         >
           Ir para a prova escrita
         </a>
+        {nextPublished ? (
+          <button
+            type="button"
+            onClick={() => openWeek(nextPublished.week)}
+            className="mt-3 block text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          >
+            Abrir semana {nextPublished.week} · {nextPublished.title}
+          </button>
+        ) : null}
       </div>
 
       <div id="dias" role="group" aria-label="Dias da semana" className="mt-8 flex gap-2 overflow-x-auto pb-1">
         {week.days.map((day) => {
           const done = isDayComplete(weekProgress.days[day.id]);
           const active = day.id === activeDay.id;
-          const playing = day.id === playingDayId;
+          const playing = day.id === playingDayId && playingWeek === week.week;
           const status = [
             day.label,
             playing ? "tocando agora" : "",
@@ -245,6 +290,7 @@ export default function FrenchStudy() {
 
       {week.exam ? (
         <WeekExam
+          key={week.week}
           exam={week.exam}
           saved={weekProgress.exam}
           onSave={(result) => patchWeek(week.week, (days) => ({ days, exam: result }))}
@@ -254,18 +300,14 @@ export default function FrenchStudy() {
       <section className="mt-16">
         <h2 className="text-lg font-medium text-foreground">Roadmap do curso</h2>
         <p className="mt-2 text-sm text-muted">
-          Um play segue para a fase seguinte quando ela estiver publicada. Agora: Semana 1.
+          Toque uma semana publicada para abrir. O áudio, quando existe, segue de um dia para o outro.
+          Agora: Semana {week.week}.
         </p>
         <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
           {frenchCourseRoadmap.map((item) => {
             const isCurrent = item.week === week.week;
-            return (
-              <li
-                key={item.week}
-                className={`flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 ${
-                  isCurrent ? "bg-accent-softer" : ""
-                }`}
-              >
+            const body = (
+              <>
                 <div>
                   <p className="text-sm font-medium text-foreground">
                     Semana {item.week} · {item.title}
@@ -276,6 +318,22 @@ export default function FrenchStudy() {
                 <span className="text-xs uppercase tracking-[0.08em] text-muted">
                   {item.published ? item.level : "Em breve"}
                 </span>
+              </>
+            );
+            return (
+              <li key={item.week} className={isCurrent ? "bg-accent-softer" : undefined}>
+                {item.published ? (
+                  <button
+                    type="button"
+                    onClick={() => openWeek(item.week)}
+                    aria-current={isCurrent ? "true" : undefined}
+                    className="flex w-full flex-wrap items-baseline justify-between gap-2 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
+                  >
+                    {body}
+                  </button>
+                ) : (
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">{body}</div>
+                )}
               </li>
             );
           })}

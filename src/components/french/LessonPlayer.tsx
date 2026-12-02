@@ -1,4 +1,5 @@
 import { frenchLessonPlayer, formatLessonTime } from "@/lib/frenchLessonPlayer";
+import { lessonPlayAction } from "@/lib/lessonPlayAction";
 import { useFrenchLessonPlayer } from "@/hooks/useFrenchLessonPlayer";
 
 type LessonPlayerProps = {
@@ -103,8 +104,21 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
             onPointerDown={() => frenchLessonPlayer.prime()}
             aria-pressed={playing}
             onClick={() => {
-              if (!playing) onFollow();
-              frenchLessonPlayer.toggle();
+              const action = lessonPlayAction({
+                status: player.status,
+                trackIndex: player.trackIndex,
+                hasResume: player.hasResume,
+              });
+              if (action === "pause") {
+                frenchLessonPlayer.pause();
+                return;
+              }
+              onFollow();
+              if (action === "resume" || action === "resume-saved") {
+                frenchLessonPlayer.play();
+                return;
+              }
+              frenchLessonPlayer.playDay(week, dayId);
             }}
             className="rounded-full bg-foreground px-2 py-3 text-sm font-medium text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >

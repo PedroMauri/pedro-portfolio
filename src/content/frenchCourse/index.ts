@@ -1,5 +1,6 @@
 import type { CourseWeek, WeekMeta } from "./types";
-import { week01 } from "./week01";
+import { week01 } from "./week01.ts";
+import { week02 } from "./week02.ts";
 
 export type {
   CourseDay,
@@ -14,11 +15,11 @@ export type {
 
 export { buildFullDayAudio, buildVocabRecapAudio, buildGrammarAudio, dayAudioRecapPhrases } from "./buildDayAudio";
 
-export const frenchCourseWeeks: CourseWeek[] = [week01];
+export const frenchCourseWeeks: CourseWeek[] = [week01, week02];
 
 export const frenchCourseRoadmap: WeekMeta[] = [
   { week: 1, title: "Bonjour — primeiro contato", theme: "Seg–sáb lições · Dom prova da semana", level: "A0", published: true },
-  { week: 2, title: "Ma journée", theme: "Dias da semana e rotina", level: "A0", published: false },
+  { week: 2, title: "Ma journée", theme: "Dias da semana e rotina", level: "A0", published: true },
   { week: 3, title: "Chez moi", theme: "Casa e família", level: "A0–A1", published: false },
   { week: 4, title: "Au travail", theme: "Trabalho em Calgary", level: "A1", published: false },
   { week: 5, title: "Le temps", theme: "Horas e tempo", level: "A1", published: false },
