@@ -85,7 +85,7 @@ export default function Documents() {
                     <a
                       href={doc.href}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className={cn(
                         "group flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         expired && "border-red-200/80 dark:border-red-900/50"
@@ -125,6 +125,7 @@ export default function Documents() {
                           )}
                         >
                           {personLabel(doc.person)} · {DOC_KIND_LABELS[doc.kind]}
+                          <span className="sr-only"> (opens in a new tab)</span>
                         </span>
                       </span>
                     </a>

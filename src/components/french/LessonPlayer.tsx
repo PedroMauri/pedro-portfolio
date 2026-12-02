@@ -49,8 +49,6 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
         <p
           className="mt-1 line-clamp-2 text-base font-medium leading-snug text-foreground"
           lang={player.cueLang === "fr" ? "fr" : "pt-BR"}
-          aria-live="polite"
-          aria-atomic="true"
         >
           {player.cueText || "Um play toca a lição e segue para a próxima, com a tela bloqueada."}
         </p>
@@ -147,7 +145,18 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 pb-1 text-xs">
           <button
             type="button"
-            className="font-medium text-foreground underline-offset-2 hover:underline"
+            disabled={player.trackIndex <= 0}
+            className="font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => {
+              onFollow();
+              frenchLessonPlayer.previousDay();
+            }}
+          >
+            Lição anterior
+          </button>
+          <button
+            type="button"
+            className="font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             onClick={() => {
               onFollow();
               frenchLessonPlayer.playDay(week, dayId);
@@ -157,7 +166,7 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
           </button>
           <button
             type="button"
-            className="font-medium text-muted underline-offset-2 hover:underline"
+            className="font-medium text-muted underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             onClick={() => {
               onFollow();
               frenchLessonPlayer.playFromStart();

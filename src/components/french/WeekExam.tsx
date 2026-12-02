@@ -27,7 +27,11 @@ export function WeekExam({ exam, saved, draft, onDraft, onSave }: WeekExamProps)
 
   useEffect(() => {
     if (!grade) return;
-    document.getElementById("prova-resultado")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const node = document.getElementById("prova-resultado");
+    if (!node) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    node.focus({ preventScroll: true });
   }, [grade]);
 
   return (
@@ -112,6 +116,7 @@ export function WeekExam({ exam, saved, draft, onDraft, onSave }: WeekExamProps)
           }`}
           role="status"
           aria-live="polite"
+          tabIndex={-1}
         >
           <p className="text-lg font-medium text-foreground">
             {grade.passed ? "Passou" : "Ainda não passou"} · {grade.score}/{grade.total}
