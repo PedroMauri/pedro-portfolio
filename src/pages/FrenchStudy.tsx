@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import { AdminBackLink } from "@/components/AdminBackLink";
 import { FrenchDayLesson } from "@/components/french/FrenchDayLesson";
 import { LessonPlayer } from "@/components/french/LessonPlayer";
+import { ReviewDrill } from "@/components/french/ReviewDrill";
 import { WeekExam } from "@/components/french/WeekExam";
 import { Seo } from "@/components/Seo";
 import { ADMIN_PATH, ADMIN_STORAGE_KEY } from "@/content/admin";
@@ -21,6 +22,7 @@ import { frenchStudyGoal, tefNclc7Scores } from "@/content/frenchStudy";
 import { ieltsEnglishScores } from "@/content/ieltsEnglish";
 import { frenchStudySeo } from "@/content/seo";
 import { lessonTrackFor } from "@/content/frenchCourse/lessonCatalog";
+import { examItemsForReviews } from "@/lib/frenchReview";
 import { frenchLessonPlayer, loadSavedLesson } from "@/lib/frenchLessonPlayer";
 
 export default function FrenchStudy() {
@@ -287,6 +289,23 @@ export default function FrenchStudy() {
       <div className="mt-10">
         <FrenchDayLesson week={week.week} day={activeDay} progress={dayProgress} onPatch={patchDay} />
       </div>
+
+      {week.exam && weekProgress.exam && weekProgress.exam.reviews.length > 0 ? (
+        <ReviewDrill
+          key={`review-${week.week}`}
+          items={examItemsForReviews(week.exam.items, weekProgress.exam.reviews)}
+          reviews={weekProgress.exam.reviews}
+          onOpenDay={(dayId) => {
+            if (!week.days.some((day) => day.id === dayId)) return;
+            followRef.current = false;
+            setPinned(true);
+            setDayId(dayId);
+            const tabs = document.getElementById("dias");
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            tabs?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+          }}
+        />
+      ) : null}
 
       {week.exam ? (
         <WeekExam

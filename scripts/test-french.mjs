@@ -88,6 +88,9 @@ const { week02Exam } = await import(pathToFileURL(join(root, "src/content/french
 const { week01 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week01.ts")).href);
 const { week02 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week02.ts")).href);
 const { lessonPlayAction } = await import(pathToFileURL(join(root, "src/lib/lessonPlayAction.ts")).href);
+const { dayIdForReviewLabel, examItemsForReviews } = await import(
+  pathToFileURL(join(root, "src/lib/frenchReview.ts")).href
+);
 
 function accepts(id, given) {
   const item = week01Exam.items.find((row) => row.id === id);
@@ -173,5 +176,20 @@ assert.equal(lessonPlayAction({ status: "idle", trackIndex: -1, hasResume: true 
 assert.equal(lessonPlayAction({ status: "idle", trackIndex: -1, hasResume: false }), "play-day");
 assert.equal(lessonPlayAction({ status: "ended", trackIndex: 6, hasResume: false }), "play-day");
 assert.equal(lessonPlayAction({ status: "paused", trackIndex: -1, hasResume: false }), "play-day");
+
+assert.equal(dayIdForReviewLabel("Segunda — cumprimentos"), "mon");
+assert.equal(dayIdForReviewLabel("Terça — je m'appelle"), "tue");
+assert.equal(dayIdForReviewLabel("Quinta — números"), "thu");
+assert.equal(dayIdForReviewLabel("Sábado — aujourd'hui"), "sat");
+assert.equal(dayIdForReviewLabel("Semana 1 — cumprimentos"), null);
+assert.equal(dayIdForReviewLabel(""), null);
+const missedNumbers = examItemsForReviews(week01Exam.items, ["Quinta — números"]);
+assert.ok(missedNumbers.length >= 4);
+assert.ok(missedNumbers.every((item) => item.review === "Quinta — números"));
+assert.equal(examItemsForReviews(week01Exam.items, []).length, 0);
+assert.equal(examItemsForReviews(week02Exam.items, ["não existe"]).length, 0);
+const missedMorning = examItemsForReviews(week02Exam.items, ["Terça — manhã"]);
+assert.ok(missedMorning.length >= 3);
+assert.equal(dayIdForReviewLabel(missedMorning[0].review), "tue");
 
 console.log("french grade + resume tests passed");
