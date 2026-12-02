@@ -1,4 +1,4 @@
-import type { PersonId } from "@/content/people";
+import { getPerson, type PersonId } from "./people.ts";
 
 /** Coarse folders on person pages — few sections, related docs together. */
 export type DocKind =
@@ -57,16 +57,36 @@ export function sortCurrentFirst(docs: RegistryDoc[], today = new Date()): Regis
   });
 }
 
-export function searchDocuments(docs: RegistryDoc[], query: string): RegistryDoc[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return sortCurrentFirst(docs);
+function foldSearch(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/**
+ * Every word must match, in any order. Accents are ignored.
+ * A document past its expiry is findable as "expired" even when the label still says current.
+ */
+export function searchDocuments(docs: RegistryDoc[], query: string, today = new Date()): RegistryDoc[] {
+  const tokens = foldSearch(query).split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return sortCurrentFirst(docs, today);
   return sortCurrentFirst(
     docs.filter((doc) => {
-      const haystack = [doc.person, doc.label, doc.kind, doc.note ?? "", DOC_KIND_LABELS[doc.kind]]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    })
+      const personName = getPerson(doc.person)?.displayName ?? doc.person;
+      const status = isDocExpired(doc, today) ? "expired" : doc.expiresOn ? "valid" : "";
+      const haystack = foldSearch(
+        [
+          doc.person,
+          personName,
+          doc.label,
+          doc.kind,
+          doc.note ?? "",
+          DOC_KIND_LABELS[doc.kind],
+          doc.expiresOn ?? "",
+          status,
+        ].join(" "),
+      );
+      return tokens.every((token) => haystack.includes(token));
+    }),
+    today,
   );
 }
 

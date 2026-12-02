@@ -12,7 +12,8 @@
     "french-audio": "node scripts/generate-french-audio.mjs",
     "french-audio:verify": "node --experimental-strip-types scripts/verify-french-audio.mjs",
     "french-lessons": "node scripts/build-french-lessons.mjs",
-    "test:french": "node --experimental-strip-types scripts/test-french.mjs && node scripts/verify-french-lessons.mjs"
+    "test:french": "node --experimental-strip-types scripts/test-french.mjs && node scripts/verify-french-lessons.mjs",
+    "test:documents": "node --experimental-strip-types scripts/test-documents.mjs"
   },
   "dependencies": {
     "@fontsource/afacad": "^5.3.0",
