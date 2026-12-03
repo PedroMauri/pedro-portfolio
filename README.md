@@ -8,7 +8,7 @@ While maintenance mode is on, `/` shows a holding page (**Site temporarily unava
 
 `/admin` is the hub. It links to the French course, immigration documents, company shares, and the family game. See [docs/admin-hub.md](docs/admin-hub.md) and [docs/admin-jogo.md](docs/admin-jogo.md).
 
-The French course lives at `/study/french`: week 1 (greetings) with continuous audio, and week 2 (the week and a daily routine) with lessons, quizzes, and a written exam. See [docs/french-course.md](docs/french-course.md).
+The French course lives at `/study/french`: week 1 (greetings) and week 2 (the week and a daily routine), each with continuous audio, quizzes, and a written exam. See [docs/french-course.md](docs/french-course.md).
 
 ## Scripts
 
