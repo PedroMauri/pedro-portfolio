@@ -15,13 +15,13 @@ Not linked in public navigation. `noindex` + robots disallow.
 |--------|------|--------|
 | Portfolio | `/` | Public site |
 | Private portfolio | `/admin/private-portfolio` | Index of company-specific shares |
-| French | `/study/french` | Weeks 1–2, quizzes, and written exams. See [french-course.md](./french-course.md) |
+| French | `/study/french` | Weeks 1–2 with continuous audio, quizzes, and written exams. See [french-course.md](./french-course.md) |
 | Immigration | `/immigration` | Index of program folders + documents |
 | Jogo do Henry & Davi | `/admin/jogo/` | Private family game. Files are not in this repo; see [admin-jogo.md](./admin-jogo.md) |
 
 ## French
 
-`/study/french` is the in-page course. Week 1 has continuous audio. Week 2 (days of the week and a daily routine) can be studied and tested; its audio files are not in the repo yet. A missed exam topic can be drilled without replacing the saved score. Details: [french-course.md](./french-course.md).
+`/study/french` is the in-page course. Weeks 1 and 2 have continuous audio (one MP3 per day). Week 2 is the days of the week and a daily routine. The written exam asks for every weekday, including mardi and jeudi. A missed exam topic can be drilled without replacing the saved score. Details: [french-course.md](./french-course.md).
 
 ## Immigration
 

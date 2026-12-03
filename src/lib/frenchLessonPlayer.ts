@@ -1,5 +1,5 @@
 import { lessonTracks, meaningAfter, type LessonTrack } from "@/content/frenchCourse/lessonCatalog";
-import { resumePoint } from "@/lib/frenchResume";
+import { playbackResume } from "@/lib/frenchResume";
 
 /**
  * Continuous lesson player.
@@ -151,17 +151,21 @@ function cueIndexAt(track: LessonTrack | null, time: number) {
   return found;
 }
 
-function resumeDescription() {
-  if (!saved || saved.finished) return { label: "", time: 0, hasResume: false };
+function savedPlayback() {
+  if (!saved) return null;
   const index = indexOf(saved.week, saved.dayId);
-  if (index < 0) return { label: "", time: 0, hasResume: false };
-  const point = resumePoint(
+  if (index < 0) return null;
+  return { index, time: saved.time, finished: saved.finished };
+}
+
+function resumeDescription() {
+  const point = playbackResume(
     tracks.map((track) => track.duration),
-    index,
-    saved.time,
+    savedPlayback(),
   );
-  if (point.finished) return { label: "", time: 0, hasResume: false };
+  if (!point) return { label: "", time: 0, hasResume: false };
   const track = tracks[point.index];
+  if (!track) return { label: "", time: 0, hasResume: false };
   return {
     label: `${track.label} · ${track.title}`,
     time: point.time,
@@ -498,19 +502,13 @@ export const frenchLessonPlayer = {
       return;
     }
     if (audio?.src && status === "playing") return;
-    if (saved && !saved.finished) {
-      const index = indexOf(saved.week, saved.dayId);
-      if (index >= 0) {
-        const point = resumePoint(
-          tracks.map((track) => track.duration),
-          index,
-          saved.time,
-        );
-        if (!point.finished) {
-          startAt(point.index, point.time);
-          return;
-        }
-      }
+    const point = playbackResume(
+      tracks.map((track) => track.duration),
+      savedPlayback(),
+    );
+    if (point) {
+      startAt(point.index, point.time);
+      return;
     }
     startAt(0, 0);
   },
@@ -535,6 +533,21 @@ export const frenchLessonPlayer = {
   },
   playFromStart() {
     startAt(0, 0);
+  },
+  /** Monday of the week on screen, then every later day, including the next week. */
+  playWeekFromMonday(week: number) {
+    const monday = tracks.findIndex((track) => track.week === week && track.dayId === "mon");
+    if (monday >= 0) {
+      startAt(monday, 0);
+      return;
+    }
+    const any = tracks.findIndex((track) => track.week === week);
+    if (any < 0) {
+      error = "Este dia ainda não tem áudio.";
+      publish(true);
+      return;
+    }
+    startAt(any, 0);
   },
   next() {
     if (trackIndex < 0) {

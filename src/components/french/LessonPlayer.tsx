@@ -169,10 +169,10 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
             className="font-medium text-muted underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             onClick={() => {
               onFollow();
-              frenchLessonPlayer.playFromStart();
+              frenchLessonPlayer.playWeekFromMonday(week);
             }}
           >
-            Da segunda até o fim
+            Segunda desta semana, até o fim
           </button>
         </div>
       </div>

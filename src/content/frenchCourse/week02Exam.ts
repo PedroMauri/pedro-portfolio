@@ -13,10 +13,24 @@ export const week02Exam: WeekExam = {
       review: "Segunda — dias da semana",
     },
     {
+      id: "w2-mardi",
+      prompt: "Terça-feira.",
+      accept: ["mardi"],
+      answer: "mardi",
+      review: "Segunda — dias da semana",
+    },
+    {
       id: "w2-mercredi",
       prompt: "Quarta-feira.",
       accept: ["mercredi"],
       answer: "mercredi",
+      review: "Segunda — dias da semana",
+    },
+    {
+      id: "w2-jeudi",
+      prompt: "Quinta-feira.",
+      accept: ["jeudi"],
+      answer: "jeudi",
       review: "Segunda — dias da semana",
     },
     {

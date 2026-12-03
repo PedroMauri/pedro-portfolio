@@ -9,12 +9,12 @@ The course is in Portuguese and French. Each published week has seven days (Mond
 | Week | Title | What is on the site |
 |------|--------|---------------------|
 | 1 | Bonjour — primeiro contato | Lessons, quizzes, written exam, and continuous audio for every day |
-| 2 | Ma journée | Lessons, review questions, quizzes, and a written exam. Audio is not generated yet |
+| 2 | Ma journée | Lessons, review questions, quizzes, written exam, and continuous audio for every day |
 | 3–8 | Later themes | Listed on the page as “Em breve” |
 
-Open a published week from the roadmap. The Play button starts the day on screen. If that day has no audio file, the player says so instead of starting week 1.
+Open a published week from the roadmap. The Play button starts the day on screen. If that day has no audio file, the player says so instead of starting week 1. Week 1 and week 2 each have one file per day, so playback continues from Sunday of week 1 into Monday of week 2. If the phone had already marked that Sunday as the end of the published audio, Play starts Monday of week 2 instead of starting week 1 over. “Segunda desta semana, até o fim” starts Monday of the week on screen and keeps going through later days.
 
-Week 2 covers the days of the week, today / tomorrow / yesterday, and a simple day: morning, work, evening, and `puis`. It does not teach clock time. That stays on the later “Le temps” week.
+Week 2 covers the days of the week, today / tomorrow / yesterday, and a simple day: morning, work, evening, and `puis`. It does not teach clock time. That stays on the later “Le temps” week. The written exam asks for all seven weekdays, including mardi and jeudi. Friday’s quiz asks for `ma journée`.
 
 From Tuesday on, each day quiz includes one review question from an earlier day (id ending in `-rev`).
 
@@ -44,4 +44,4 @@ Published lesson audio is one MP3 per day, built with Microsoft Edge neural voic
 npm run french-lessons
 ```
 
-That rewrites `src/assets/french-audio/lessons/` and `src/content/frenchCourse/lessonManifest.json` for every published week. Week 2 is published, so the command will try to synthesize it. Run it only when you want those files regenerated.
+That rewrites `src/assets/french-audio/lessons/` and `src/content/frenchCourse/lessonManifest.json` for published days whose text changed. Days that already match are left as they are. Run it after adding or editing a published week.

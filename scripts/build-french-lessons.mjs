@@ -182,8 +182,19 @@ try {
     });
   }
 
-  const pending = [...takes.values()].filter((take) => !existsSync(take.wav) || statSync(take.wav).size < 2000);
-  console.log(`${takes.size} takes, ${pending.length} to synthesize`);
+  // Unchanged days keep their MP3. Do not re-synthesize those takes.
+  const daysToBuild = days.filter((day) => {
+    const previousTrack = previousById.get(`${day.week}:${day.dayId}`);
+    const outPath = join(lessonDir, day.fileName);
+    return !(previousTrack?.stamp === day.stamp && existsSync(outPath) && statSync(outPath).size > 10_000);
+  });
+  const neededFiles = new Set(daysToBuild.flatMap((day) => day.units.flatMap((unit) => unit.files)));
+  const pending = [...takes.values()].filter(
+    (take) => neededFiles.has(take.wav) && (!existsSync(take.wav) || statSync(take.wav).size < 2000),
+  );
+  console.log(
+    `${takes.size} takes, ${daysToBuild.length} days to build, ${pending.length} to synthesize`,
+  );
   if (pending.length) {
     const jobsPath = join(cacheDir, "jobs.json");
     writeFileSync(jobsPath, JSON.stringify(pending));
@@ -193,9 +204,8 @@ try {
   }
 
   const decoded = new Map();
-  const needed = new Set(days.flatMap((day) => day.units.flatMap((unit) => unit.files)));
-  console.log(`Decoding ${needed.size} takes…`);
-  for (const file of needed) {
+  console.log(`Decoding ${neededFiles.size} takes…`);
+  for (const file of neededFiles) {
     decoded.set(file, await decodePcm(file));
   }
 
