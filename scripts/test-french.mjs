@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,6 +54,23 @@ assert.deepEqual(resumePoint([100, 100, 100], 0, 40), { index: 0, time: 40, fini
 assert.deepEqual(resumePoint([100, 100, 100], 0, 99), { index: 1, time: 0, finished: false });
 assert.deepEqual(resumePoint([100, 100], 1, 99), { index: 1, time: 0, finished: true });
 assert.deepEqual(resumePoint([], 0, 0), { index: 0, time: 0, finished: true });
+
+const { playbackResume } = resume;
+const weekLengths = [100, 100, 100, 100, 100, 100, 100, 100];
+assert.deepEqual(
+  playbackResume(weekLengths, { index: 6, time: 90, finished: true }),
+  { index: 7, time: 0 },
+);
+assert.equal(playbackResume(weekLengths.slice(0, 7), { index: 6, time: 90, finished: true }), null);
+assert.deepEqual(
+  playbackResume(weekLengths, { index: 2, time: 40, finished: false }),
+  { index: 2, time: 40 },
+);
+assert.deepEqual(
+  playbackResume(weekLengths, { index: 6, time: 99, finished: false }),
+  { index: 7, time: 0 },
+);
+assert.equal(playbackResume(weekLengths, { index: -1, time: 0, finished: false }), null);
 
 const monday = [{ id: "w1d1-q1" }, { id: "w1d1-q2" }];
 const tuesday = [{ id: "w1d2-q1" }, { id: "w1d2-q2" }];
@@ -127,6 +145,9 @@ assert.equal(requiredToPass(week01Exam.items.length, week01Exam.passRatio), 25);
 const reviewDays = new Set(["tue", "wed", "thu", "fri", "sat", "sun"]);
 const publishedWeeks = [week01, week02].filter((week) => week.published);
 assert.ok(publishedWeeks.length >= 2, "week 2 should be published");
+const lessonManifest = JSON.parse(
+  readFileSync(join(root, "src/content/frenchCourse/lessonManifest.json"), "utf8"),
+);
 for (const week of publishedWeeks) {
   assert.equal(week.days.length, 7, `week ${week.week} days`);
   assert.ok(week.exam && week.exam.items.length >= 20, `week ${week.week} exam`);
@@ -156,17 +177,23 @@ for (const week of publishedWeeks) {
         `${week.week} ${day.id} should not open with review`,
       );
     }
+    const track = lessonManifest.tracks.find((row) => row.week === week.week && row.dayId === day.id);
+    assert.ok(track, `week ${week.week} ${day.id} has no lesson audio`);
   }
 }
 
-assert.equal(week02Exam.items.length, 24);
-assert.equal(requiredToPass(week02Exam.items.length, week02Exam.passRatio), 18);
+assert.equal(week02Exam.items.length, 26);
+assert.equal(requiredToPass(week02Exam.items.length, week02Exam.passRatio), 20);
 function acceptsWeek2(id, given) {
   const item = week02Exam.items.find((row) => row.id === id);
   assert.ok(item, id);
   return matchFrenchAnswer(given, item.accept);
 }
 assert.equal(acceptsWeek2("w2-lundi", "Lundi"), "exact");
+assert.equal(acceptsWeek2("w2-mardi", "Mardi"), "exact");
+assert.equal(acceptsWeek2("w2-jeudi", "Jeudi"), "exact");
+assert.equal(acceptsWeek2("w2-mardi", "mercredi"), "miss");
+assert.equal(acceptsWeek2("w2-jeudi", "vendredi"), "miss");
 assert.equal(acceptsWeek2("w2-cestlundi", "Aujourd'hui, c'est lundi."), "exact");
 assert.equal(acceptsWeek2("w2-leve", "Je me leve"), "exact");
 assert.equal(acceptsWeek2("w2-vais", "Je vais au travail"), "exact");

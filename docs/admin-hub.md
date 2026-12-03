@@ -21,7 +21,7 @@ Not linked in public navigation. `noindex` + robots disallow.
 
 ## French
 
-`/study/french` is the in-page course. Weeks 1 and 2 have continuous audio (one MP3 per day). Week 2 is the days of the week and a daily routine. A missed exam topic can be drilled without replacing the saved score. Details: [french-course.md](./french-course.md).
+`/study/french` is the in-page course. Weeks 1 and 2 have continuous audio (one MP3 per day). Week 2 is the days of the week and a daily routine. The written exam asks for every weekday, including mardi and jeudi. A missed exam topic can be drilled without replacing the saved score. Details: [french-course.md](./french-course.md).
 
 ## Immigration
 

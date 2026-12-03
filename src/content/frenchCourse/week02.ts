@@ -530,6 +530,13 @@ export const week02: CourseWeek = {
           explain: "Aujourd’hui, c’est vendredi é hoje é sexta.",
         },
         {
+          id: "w2d5-q4",
+          prompt: "A minha jornada, o meu dia:",
+          options: ["Ma journée", "Le soir", "Hier", "Bonne nuit"],
+          correctIndex: 0,
+          explain: "Ma journée é o dia inteiro. Le soir é só a noite e hier é ontem.",
+        },
+        {
           id: "w2d5-rev",
           prompt: "Revisão de quinta — boa noite ao dormir:",
           options: ["Bonsoir", "Bonne nuit", "Bonjour", "Au revoir"],
