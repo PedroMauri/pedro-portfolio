@@ -19,7 +19,27 @@ assert.match(player, /addEventListener\("visibilitychange", saveHidden\)/);
 assert.match(player, /const saveHidden = \(\) => \{[\s\S]*?persist\(false\);[\s\S]*?\}/);
 assert.doesNotMatch(player, /visibilitychange[\s\S]{0,120}\.pause\(/);
 
-assert.ok(Array.isArray(manifest.tracks) && manifest.tracks.length >= 7, "week 1 has 7 lesson files");
+assert.ok(Array.isArray(manifest.tracks) && manifest.tracks.length >= 14, "weeks 1 and 2 have 14 lesson files");
+
+const byWeek = new Map();
+for (const track of manifest.tracks) {
+  const list = byWeek.get(track.week) ?? [];
+  list.push(track);
+  byWeek.set(track.week, list);
+}
+assert.ok(byWeek.has(1) && byWeek.has(2), "week 1 and week 2 are in the lesson manifest");
+for (const [week, weekTracks] of byWeek) {
+  assert.equal(weekTracks.length, 7, `week ${week} should have 7 days`);
+  const monday = weekTracks.find((track) => track.dayId === "mon");
+  const tuesday = weekTracks.find((track) => track.dayId === "tue");
+  assert.ok(monday && tuesday, `week ${week} monday and tuesday`);
+  assert.equal(
+    monday.cues.some((cue) => cue.section === "review"),
+    false,
+    `week ${week} monday should not start with review`,
+  );
+  assert.equal(tuesday.cues[0].section, "review", `week ${week} tuesday`);
+}
 
 for (const track of manifest.tracks) {
   const file = join(root, "src/assets/french-audio/lessons", track.file);
@@ -44,13 +64,5 @@ for (const track of manifest.tracks) {
   const fr = track.cues.filter((cue) => cue.lang === "fr").length;
   assert.ok(fr > 5, `${track.file} has almost no French`);
 }
-
-const tuesday = manifest.tracks.find((track) => track.dayId === "tue");
-assert.equal(tuesday.cues[0].section, "review");
-const monday = manifest.tracks.find((track) => track.dayId === "mon");
-assert.equal(
-  monday.cues.some((cue) => cue.section === "review"),
-  false,
-);
 
 console.log(`lesson files ok · ${manifest.tracks.length} days`);
