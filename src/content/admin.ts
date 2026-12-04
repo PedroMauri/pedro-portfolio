@@ -65,7 +65,7 @@ export const ADMIN_LINKS: AdminLink[] = [
   {
     to: FRENCH_STUDY_PATH,
     label: "French",
-    description: "Áudio contínuo (tela bloqueada) e prova escrita — /study/french",
+    description: "Semanas 1 a 3 com áudio contínuo (tela bloqueada) e prova escrita",
   },
   {
     to: IMMIGRATION_PATH,
