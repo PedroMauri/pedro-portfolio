@@ -2,16 +2,18 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import type { StoredExam } from "@/content/frenchCourse";
 import type { WeekExam as WeekExamData } from "@/content/frenchCourse";
 import { gradeWeekExam, nextExamDraft, nextExamRecord, requiredToPass } from "@/lib/gradeFrenchAnswer";
+import { passedExamMessage, type NextPublishedWeek } from "@/lib/examResultCopy";
 
 type WeekExamProps = {
   exam: WeekExamData;
   saved: StoredExam | undefined;
   draft: Record<string, string> | undefined;
+  nextWeek?: NextPublishedWeek | null;
   onDraft: (draft: Record<string, string>) => void;
   onSave: (result: StoredExam) => void;
 };
 
-export function WeekExam({ exam, saved, draft, onDraft, onSave }: WeekExamProps) {
+export function WeekExam({ exam, saved, draft, nextWeek = null, onDraft, onSave }: WeekExamProps) {
   const baseId = useId();
   const [answers, setAnswers] = useState<Record<string, string>>(draft ?? {});
   const [grade, setGrade] = useState<ReturnType<typeof gradeWeekExam> | null>(null);
@@ -123,9 +125,7 @@ export function WeekExam({ exam, saved, draft, onDraft, onSave }: WeekExamProps)
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {grade.passed
-              ? grade.reviews.length > 0
-                ? `Passou. Ainda vale rever: ${grade.reviews.join("; ")}.`
-                : "Esta semana ficou. O áudio da próxima fase entra aqui quando estiver publicado."
+              ? passedExamMessage(grade.reviews, nextWeek)
               : `Precisa de ${grade.required}. Ouça de novo e revise: ${grade.reviews.join("; ")}.`}
           </p>
         </div>
