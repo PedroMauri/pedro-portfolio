@@ -22,7 +22,7 @@ import { frenchStudyGoal, tefNclc7Scores } from "@/content/frenchStudy";
 import { ieltsEnglishScores } from "@/content/ieltsEnglish";
 import { frenchStudySeo } from "@/content/seo";
 import { lessonTrackFor } from "@/content/frenchCourse/lessonCatalog";
-import { examItemsForReviews } from "@/lib/frenchReview";
+import { examItemsForReviews, reviewDrillKey } from "@/lib/frenchReview";
 import { frenchLessonPlayer, loadSavedLesson } from "@/lib/frenchLessonPlayer";
 
 export default function FrenchStudy() {
@@ -294,7 +294,7 @@ export default function FrenchStudy() {
 
       {week.exam && weekProgress.exam && weekProgress.exam.reviews.length > 0 ? (
         <ReviewDrill
-          key={`review-${week.week}`}
+          key={reviewDrillKey(week.week, weekProgress.exam.reviews)}
           items={examItemsForReviews(week.exam.items, weekProgress.exam.reviews)}
           reviews={weekProgress.exam.reviews}
           onOpenDay={(dayId) => {

@@ -20,6 +20,14 @@ export function dayIdForReviewLabel(label: string): CourseDayId | null {
   return DAY_BY_PREFIX[head] ?? null;
 }
 
+/**
+ * Remount the drill when the missed topics change.
+ * The same week key kept answers from the previous attempt.
+ */
+export function reviewDrillKey(week: number, reviews: string[]): string {
+  return `${week}:${reviews.join("\n")}`;
+}
+
 /** Exam rows whose review topic was missed, in exam order. */
 export function examItemsForReviews(items: WeekExamItem[], reviews: string[]): WeekExamItem[] {
   if (reviews.length === 0) return [];
