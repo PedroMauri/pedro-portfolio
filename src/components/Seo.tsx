@@ -22,7 +22,7 @@ export function Seo({ page }: SeoProps) {
     : [];
 
   return (
-    <Helmet>
+    <Helmet htmlAttributes={page.lang ? { lang: page.lang } : undefined}>
       <title>{page.title}</title>
       <meta name="description" content={page.description} />
       {page.noindex ? <meta name="robots" content="noindex, nofollow" /> : null}

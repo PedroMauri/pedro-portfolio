@@ -45,6 +45,7 @@ function AdminGate({ onUnlock }: { onUnlock: () => void }) {
           id="admin-password"
           type="password"
           autoComplete="current-password"
+          autoFocus
           value={value}
           aria-invalid={error}
           aria-describedby={error ? errorId : undefined}

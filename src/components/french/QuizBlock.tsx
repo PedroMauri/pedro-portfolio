@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { QuizItem } from "@/content/frenchCourse";
 import { nextQuizSession, quizItemIds, type QuizSession } from "@/lib/quizSession";
 
@@ -16,6 +16,12 @@ export function QuizBlock({ items, onComplete }: QuizBlockProps) {
   const aligned = nextQuizSession(session, items);
   if (aligned !== session) setSession(aligned);
   const { answers, submitted } = aligned;
+  const scoreRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (!submitted) return;
+    scoreRef.current?.focus();
+  }, [submitted]);
 
   const score = useMemo(() => {
     if (!submitted) return 0;
@@ -115,7 +121,13 @@ export function QuizBlock({ items, onComplete }: QuizBlockProps) {
           </button>
         ) : (
           <>
-            <p role="status" aria-live="polite" className="text-sm font-medium text-foreground">
+            <p
+              ref={scoreRef}
+              tabIndex={-1}
+              role="status"
+              aria-live="polite"
+              className="text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
               Acertos: {score}/{items.length}
             </p>
             <button

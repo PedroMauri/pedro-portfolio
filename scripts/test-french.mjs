@@ -109,12 +109,18 @@ assert.ok(savedRetry.reviews.length > 0);
 
 const { week01Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week01Exam.ts")).href);
 const { week02Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week02Exam.ts")).href);
+const { week03Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week03Exam.ts")).href);
 const { week01 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week01.ts")).href);
 const { week02 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week02.ts")).href);
-const { lessonPlayAction } = await import(pathToFileURL(join(root, "src/lib/lessonPlayAction.ts")).href);
-const { dayIdForReviewLabel, examItemsForReviews } = await import(
+const { week03 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week03.ts")).href);
+const { lessonPlayAction, lessonPlayLabel, canStartNextLesson } = await import(
+  pathToFileURL(join(root, "src/lib/lessonPlayAction.ts")).href
+);
+const { dayIdForReviewLabel, examItemsForReviews, reviewDrillKey } = await import(
   pathToFileURL(join(root, "src/lib/frenchReview.ts")).href
 );
+const { passedExamMessage } = await import(pathToFileURL(join(root, "src/lib/examResultCopy.ts")).href);
+const { nextDayIndex } = await import(pathToFileURL(join(root, "src/lib/frenchDayNav.ts")).href);
 
 function accepts(id, given) {
   const item = week01Exam.items.find((row) => row.id === id);
@@ -143,7 +149,7 @@ assert.equal(week01Exam.items.length, 33);
 assert.equal(requiredToPass(week01Exam.items.length, week01Exam.passRatio), 25);
 
 const reviewDays = new Set(["tue", "wed", "thu", "fri", "sat", "sun"]);
-const publishedWeeks = [week01, week02].filter((week) => week.published);
+const publishedWeeks = [week01, week02, week03].filter((week) => week.published);
 assert.ok(publishedWeeks.length >= 2, "week 2 should be published");
 const lessonManifest = JSON.parse(
   readFileSync(join(root, "src/content/frenchCourse/lessonManifest.json"), "utf8"),
@@ -209,6 +215,28 @@ assert.equal(lessonPlayAction({ status: "idle", trackIndex: -1, hasResume: true 
 assert.equal(lessonPlayAction({ status: "idle", trackIndex: -1, hasResume: false }), "play-day");
 assert.equal(lessonPlayAction({ status: "ended", trackIndex: 6, hasResume: false }), "play-day");
 assert.equal(lessonPlayAction({ status: "paused", trackIndex: -1, hasResume: false }), "play-day");
+assert.equal(lessonPlayLabel("pause", "Segunda", ""), "Pausar a lição");
+assert.equal(lessonPlayLabel("play-day", "Terça", ""), "Tocar Terça do início");
+assert.equal(lessonPlayLabel("resume-saved", "Segunda", "Domingo · Prova"), "Continuar em Domingo · Prova");
+assert.equal(canStartNextLesson(-1, 21), true);
+assert.equal(canStartNextLesson(20, 21), false);
+assert.equal(canStartNextLesson(0, 0), false);
+assert.equal(nextDayIndex(7, 0, "ArrowRight"), 1);
+assert.equal(nextDayIndex(7, 0, "ArrowLeft"), 6);
+assert.equal(nextDayIndex(7, 3, "Home"), 0);
+assert.equal(nextDayIndex(7, 3, "End"), 6);
+assert.equal(nextDayIndex(7, 3, "Enter"), null);
+assert.equal(
+  passedExamMessage([], { week: 2, title: "Ma journée" }),
+  "Esta semana ficou. Semana 2 · Ma journée já está publicada, com áudio.",
+);
+assert.equal(
+  passedExamMessage([], null),
+  "Esta semana ficou. A próxima semana entra aqui quando o áudio estiver publicado.",
+);
+assert.equal(passedExamMessage(["Segunda — a casa"], null), "Passou. Ainda vale rever: Segunda — a casa.");
+assert.equal(reviewDrillKey(3, ["Segunda — a casa", "Terça — onde moro"]), "3:Segunda — a casa\nTerça — onde moro");
+assert.notEqual(reviewDrillKey(3, ["Segunda — a casa"]), reviewDrillKey(3, ["Terça — onde moro"]));
 
 assert.equal(dayIdForReviewLabel("Segunda — cumprimentos"), "mon");
 assert.equal(dayIdForReviewLabel("Terça — je m'appelle"), "tue");
@@ -224,5 +252,42 @@ assert.equal(examItemsForReviews(week02Exam.items, ["não existe"]).length, 0);
 const missedMorning = examItemsForReviews(week02Exam.items, ["Terça — manhã"]);
 assert.ok(missedMorning.length >= 3);
 assert.equal(dayIdForReviewLabel(missedMorning[0].review), "tue");
+
+assert.equal(week03Exam.items.length, 26);
+assert.equal(requiredToPass(week03Exam.items.length, week03Exam.passRatio), 20);
+function acceptsWeek3(id, given) {
+  const item = week03Exam.items.find((row) => row.id === id);
+  assert.ok(item, id);
+  return matchFrenchAnswer(given, item.accept);
+}
+assert.equal(acceptsWeek3("w3-maison", "La maison"), "exact");
+assert.equal(acceptsWeek3("w3-bain", "la salle de bain"), "exact");
+assert.equal(acceptsWeek3("w3-bain", "la cuisine"), "miss");
+assert.equal(acceptsWeek3("w3-calgary", "J'habite à Calgary"), "exact");
+assert.equal(acceptsWeek3("w3-calgary", "Je travaille à Calgary"), "miss");
+assert.equal(acceptsWeek3("w3-dans", "J'habite dans une maison"), "exact");
+assert.equal(acceptsWeek3("w3-chezmoi", "Chez moi"), "exact");
+assert.equal(acceptsWeek3("w3-mere", "la mère"), "exact");
+assert.equal(acceptsWeek3("w3-mere", "le père"), "miss");
+assert.equal(acceptsWeek3("w3-fille", "la fille"), "exact");
+assert.equal(acceptsWeek3("w3-fille", "la famille"), "miss");
+assert.equal(acceptsWeek3("w3-fils", "le fils"), "exact");
+assert.equal(acceptsWeek3("w3-fils", "la fille"), "miss");
+assert.equal(acceptsWeek3("w3-monpere", "Mon père"), "exact");
+assert.equal(acceptsWeek3("w3-monpere", "le père"), "miss");
+assert.equal(acceptsWeek3("w3-mamere", "Ma mère"), "exact");
+assert.equal(acceptsWeek3("w3-mamere", "mon mère"), "miss");
+assert.equal(acceptsWeek3("w3-ilyacuisine", "Il y a une cuisine"), "exact");
+assert.equal(acceptsWeek3("w3-ilyacuisine", "Il y a un salon"), "miss");
+assert.equal(acceptsWeek3("w3-ilyasalon", "Il y a un salon"), "exact");
+assert.equal(acceptsWeek3("w3-scene", "Chez moi, j'habite avec ma famille."), "exact");
+assert.equal(dayIdForReviewLabel("Segunda — a casa"), "mon");
+assert.equal(dayIdForReviewLabel("Terça — onde moro"), "tue");
+assert.equal(dayIdForReviewLabel("Quarta — mon e ma"), "wed");
+assert.equal(dayIdForReviewLabel("Quinta — il y a"), "thu");
+assert.equal(dayIdForReviewLabel("Sexta — chez moi"), "fri");
+const missedHouse = examItemsForReviews(week03Exam.items, ["Segunda — a casa"]);
+assert.ok(missedHouse.length >= 4);
+assert.ok(missedHouse.every((item) => item.review === "Segunda — a casa"));
 
 console.log("french grade + resume tests passed");
