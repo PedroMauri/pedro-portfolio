@@ -22,6 +22,7 @@ import { frenchStudyGoal, tefNclc7Scores } from "@/content/frenchStudy";
 import { ieltsEnglishScores } from "@/content/ieltsEnglish";
 import { frenchStudySeo } from "@/content/seo";
 import { lessonTrackFor } from "@/content/frenchCourse/lessonCatalog";
+import { nextDayIndex } from "@/lib/frenchDayNav";
 import { examItemsForReviews, reviewDrillKey } from "@/lib/frenchReview";
 import { frenchLessonPlayer, loadSavedLesson } from "@/lib/frenchLessonPlayer";
 
@@ -239,7 +240,28 @@ export default function FrenchStudy() {
         ) : null}
       </div>
 
-      <div id="dias" role="group" aria-label="Dias da semana" className="mt-8 flex gap-2 overflow-x-auto pb-1">
+      <div
+        id="dias"
+        role="group"
+        aria-label="Dias da semana"
+        className="mt-8 flex gap-2 overflow-x-auto pb-1"
+        onKeyDown={(event) => {
+          const index = week.days.findIndex((day) => day.id === activeDay.id);
+          const nextIndex = nextDayIndex(week.days.length, index, event.key);
+          if (nextIndex === null) return;
+          event.preventDefault();
+          const next = week.days[nextIndex];
+          if (!next) return;
+          if (next.id !== activeDay.id) {
+            followRef.current = false;
+            setPinned(true);
+            setDayId(next.id);
+          }
+          requestAnimationFrame(() => {
+            document.getElementById(`french-day-${next.id}`)?.focus();
+          });
+        }}
+      >
         {week.days.map((day) => {
           const done = isDayComplete(weekProgress.days[day.id]);
           const active = day.id === activeDay.id;
@@ -254,6 +276,7 @@ export default function FrenchStudy() {
           return (
             <button
               key={day.id}
+              id={`french-day-${day.id}`}
               type="button"
               aria-pressed={active}
               aria-label={status}
@@ -368,13 +391,14 @@ export default function FrenchStudy() {
         <button
           type="button"
           aria-expanded={showTargets}
+          aria-controls="tef-metas"
           onClick={() => setShowTargets((value) => !value)}
           className="text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           {showTargets ? "Ocultar" : "Mostrar"} metas TEF NCLC 7 e nota CRS
         </button>
         {showTargets ? (
-          <div className="mt-4 space-y-4">
+          <div id="tef-metas" className="mt-4 space-y-4">
             <p className="text-sm leading-relaxed text-muted">
               {frenchStudyGoal.whyNotIelts} {frenchStudyGoal.crsBonus} Seu inglês (IELTS GT): L
               {ieltsEnglishScores.listening}/R{ieltsEnglishScores.reading}/W

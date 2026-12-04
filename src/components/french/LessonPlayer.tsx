@@ -1,5 +1,6 @@
+import { useId } from "react";
 import { frenchLessonPlayer, formatLessonTime } from "@/lib/frenchLessonPlayer";
-import { lessonPlayAction } from "@/lib/lessonPlayAction";
+import { canStartNextLesson, lessonPlayAction, lessonPlayLabel } from "@/lib/lessonPlayAction";
 import { useFrenchLessonPlayer } from "@/hooks/useFrenchLessonPlayer";
 
 type LessonPlayerProps = {
@@ -11,6 +12,7 @@ type LessonPlayerProps = {
 
 export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerProps) {
   const player = useFrenchLessonPlayer();
+  const statusId = useId();
   const playing = player.status === "playing";
   const duration = player.duration;
   const timeLabel =
@@ -20,11 +22,18 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
         ? `Parou em ${player.resumeLabel} · ${formatLessonTime(player.resumeTime)}`
         : `${dayLabel} · pronto`;
 
+  const action = lessonPlayAction({
+    status: player.status,
+    trackIndex: player.trackIndex,
+    hasResume: player.hasResume,
+  });
+  const playLabel = lessonPlayLabel(action, dayLabel, player.resumeLabel);
   let primary = `Play · ${dayLabel}`;
   if (playing) primary = "Pausa";
   else if (player.status === "paused" && player.trackIndex >= 0) primary = "Continuar";
   else if (player.status === "ended") primary = "Ouvir de novo";
   else if (player.hasResume) primary = "Continuar";
+  const canNext = canStartNextLesson(player.trackIndex, frenchLessonPlayer.tracks.length);
 
   return (
     <section
@@ -33,7 +42,7 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
     >
       <div className="mx-auto max-w-3xl px-4 pt-3">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="min-w-0 truncate text-xs font-medium uppercase tracking-[0.08em] text-muted">
+          <p id={statusId} className="min-w-0 truncate text-xs font-medium uppercase tracking-[0.08em] text-muted">
             {timeLabel}
           </p>
           <button
@@ -101,12 +110,9 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
             type="button"
             onPointerDown={() => frenchLessonPlayer.prime()}
             aria-pressed={playing}
+            aria-label={playLabel}
+            aria-describedby={statusId}
             onClick={() => {
-              const action = lessonPlayAction({
-                status: player.status,
-                trackIndex: player.trackIndex,
-                hasResume: player.hasResume,
-              });
               if (action === "pause") {
                 frenchLessonPlayer.pause();
                 return;
@@ -132,12 +138,13 @@ export function LessonPlayer({ week, dayId, dayLabel, onFollow }: LessonPlayerPr
           </button>
           <button
             type="button"
+            disabled={!canNext}
             onClick={() => {
               onFollow();
               frenchLessonPlayer.next();
             }}
-            aria-label="Próxima lição"
-            className="rounded-full border border-border bg-card px-2 py-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label={canNext ? "Próxima lição" : "Não há próxima lição"}
+            className="rounded-full border border-border bg-card px-2 py-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             Próx.
           </button>

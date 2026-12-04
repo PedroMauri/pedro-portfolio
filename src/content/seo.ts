@@ -15,6 +15,8 @@ export interface SeoPage {
   image?: string;
   type?: "website" | "article";
   noindex?: boolean;
+  /** BCP 47 language of the page body. French study is Portuguese. */
+  lang?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -176,6 +178,7 @@ export const frenchStudySeo: SeoPage = {
   image: DEFAULT_OG_IMAGE,
   type: "website",
   noindex: true,
+  lang: "pt-BR",
 };
 
 export const immigrationSeo: SeoPage = {
