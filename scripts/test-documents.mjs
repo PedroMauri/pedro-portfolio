@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const registry = await import(pathToFileURL(join(root, "src/content/documentsRegistry.ts")).href);
-const { searchDocuments, isDocExpired } = registry;
+const { searchDocuments, isDocExpired, DOCUMENTS_REGISTRY } = registry;
 
 const today = new Date(2026, 11, 2, 12, 0, 0);
 
@@ -80,6 +80,19 @@ assert.deepEqual(idOnly.map((doc) => doc.id), ["pedro-id"]);
 const notEveryValid = searchDocuments(withId, "id", today);
 assert.equal(notEveryValid.some((doc) => doc.id === "caroline-wp"), false);
 assert.equal(searchDocuments(withId, "pedro id", today)[0].id, "pedro-id");
+
+const pedroPassport = searchDocuments(DOCUMENTS_REGISTRY, "passaporte pedro");
+assert.deepEqual(pedroPassport.map((doc) => doc.id), ["pedro-passport"]);
+const passportFiles = searchDocuments(DOCUMENTS_REGISTRY, "passport.pdf");
+assert.deepEqual(
+  passportFiles.map((doc) => doc.id).sort(),
+  ["caroline-passport", "davi-passport", "henry-passport", "pedro-passport"],
+);
+const daviBirth = searchDocuments(DOCUMENTS_REGISTRY, "certidao davi");
+assert.deepEqual(daviBirth.map((doc) => doc.id), ["davi-birth"]);
+const oab = searchDocuments(DOCUMENTS_REGISTRY, "oab caroline");
+assert.deepEqual(oab.map((doc) => doc.id), ["caroline-oab"]);
+assert.equal(searchDocuments(DOCUMENTS_REGISTRY, "id").some((doc) => doc.id === "caroline-wp"), false);
 
 const validOnly = searchDocuments(docs, "valid caroline", today);
 assert.deepEqual(validOnly.map((doc) => doc.id), ["caroline-wp"]);

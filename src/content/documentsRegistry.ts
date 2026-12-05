@@ -65,6 +65,29 @@ function searchWords(value: string): string[] {
   return foldSearch(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }
 
+/** Portuguese names for the English labels in the vault. */
+const SEARCH_ALIASES: { label: string; extra: string }[] = [
+  { label: "passport", extra: "passaporte" },
+  { label: "birth certificate", extra: "certidao de nascimento" },
+  { label: "marriage certificate", extra: "certidao de casamento casamento" },
+  { label: "work permit", extra: "permissao de trabalho" },
+  { label: "digital photo", extra: "foto" },
+  { label: "resume", extra: "curriculo cv" },
+  { label: "brazilian bar association card", extra: "oab carteira" },
+  { label: "high school diploma", extra: "diploma ensino medio" },
+  { label: "reference letter", extra: "carta de referencia" },
+  { label: "visitor visa", extra: "visto de visitante" },
+  { label: "ielts", extra: "ingles" },
+  { label: "id", extra: "identidade rg" },
+];
+
+function searchAliases(label: string): string {
+  const folded = foldSearch(label);
+  return SEARCH_ALIASES.filter((row) => folded.includes(foldSearch(row.label)))
+    .map((row) => row.extra)
+    .join(" ");
+}
+
 /**
  * Long words can match inside a label ("permit" in "work permit").
  * Short words match a whole word, so "id" does not hit "valid" or "identity".
@@ -76,6 +99,7 @@ function tokenMatches(token: string, words: string[], haystack: string): boolean
 
 /**
  * Every word must match, in any order. Accents are ignored.
+ * Portuguese names and the file name count, so "passaporte" and "passport.pdf" find the passport.
  * A document past its expiry is findable as "expired" even when the label still says current.
  */
 export function searchDocuments(docs: RegistryDoc[], query: string, today = new Date()): RegistryDoc[] {
@@ -85,15 +109,18 @@ export function searchDocuments(docs: RegistryDoc[], query: string, today = new 
     docs.filter((doc) => {
       const personName = getPerson(doc.person)?.displayName ?? doc.person;
       const status = isDocExpired(doc, today) ? "expired" : doc.expiresOn ? "valid" : "";
+      const file = doc.href.split("/").pop() ?? "";
       const haystack = foldSearch(
         [
           doc.person,
           personName,
           doc.label,
+          searchAliases(doc.label),
           doc.kind,
           doc.note ?? "",
           DOC_KIND_LABELS[doc.kind],
           doc.expiresOn ?? "",
+          file,
           status,
         ].join(" "),
       );
