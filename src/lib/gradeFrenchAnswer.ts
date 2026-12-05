@@ -119,6 +119,23 @@ export function nextExamDraft(
   return next;
 }
 
+/**
+ * A perfect pass should name the next published week when one exists.
+ * Missed topics stay listed. The “audio not published yet” line is only for the last week.
+ */
+export function passedExamFollowUp(
+  reviews: string[],
+  next: { week: number; title: string } | null,
+): string {
+  if (reviews.length > 0) {
+    return `Passou. Ainda vale rever: ${reviews.join("; ")}.`;
+  }
+  if (next) {
+    return `Esta semana ficou. Semana ${next.week} · ${next.title} continua o áudio.`;
+  }
+  return "Esta semana ficou. O áudio da próxima fase entra aqui quando estiver publicado.";
+}
+
 /** Once passed, later attempts cannot take the pass away. Reviews always follow the latest attempt. */
 export function nextExamRecord(
   previous: { passed?: boolean; bestScore?: number } | undefined,

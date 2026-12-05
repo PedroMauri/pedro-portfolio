@@ -9,7 +9,7 @@ const grade = await import(pathToFileURL(join(root, "src/lib/gradeFrenchAnswer.t
 const resume = await import(pathToFileURL(join(root, "src/lib/frenchResume.ts")).href);
 const quiz = await import(pathToFileURL(join(root, "src/lib/quizSession.ts")).href);
 
-const { normalizeFrenchAnswer, matchFrenchAnswer, gradeWeekExam, nextExamRecord, nextExamDraft, requiredToPass } = grade;
+const { normalizeFrenchAnswer, matchFrenchAnswer, gradeWeekExam, nextExamRecord, nextExamDraft, passedExamFollowUp, requiredToPass } = grade;
 const { resumePoint } = resume;
 const { nextQuizSession, quizItemIds, quizSessionFromSaved, quizScore } = quiz;
 
@@ -121,6 +121,18 @@ assert.deepEqual(nextExamDraft({ "w1-bonjour": "Bonjour", "w1-sept": "sept" }, "
   "w1-sept": "sept",
 });
 assert.deepEqual(nextExamDraft({ "w1-sept": "sept" }, "w1-sept", "Sept"), { "w1-sept": "Sept" });
+assert.equal(
+  passedExamFollowUp([], { week: 3, title: "Chez moi" }),
+  "Esta semana ficou. Semana 3 · Chez moi continua o áudio.",
+);
+assert.equal(
+  passedExamFollowUp(["Segunda — a casa"], { week: 4, title: "Au travail" }),
+  "Passou. Ainda vale rever: Segunda — a casa.",
+);
+assert.equal(
+  passedExamFollowUp([], null),
+  "Esta semana ficou. O áudio da próxima fase entra aqui quando estiver publicado.",
+);
 
 const savedRetry = nextExamRecord(savedPerfect, failed, "2026-12-03T00:00:00.000Z");
 assert.equal(savedRetry.passed, true);

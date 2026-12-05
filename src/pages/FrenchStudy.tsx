@@ -315,6 +315,7 @@ export default function FrenchStudy() {
           exam={week.exam}
           saved={weekProgress.exam}
           draft={weekProgress.examDraft}
+          nextWeek={nextPublished ? { week: nextPublished.week, title: nextPublished.title } : null}
           onDraft={(examDraft) => patchWeek(week.week, (days, exam) => ({ days, exam, examDraft }))}
           onSave={(result) => patchWeek(week.week, (days) => ({ days, exam: result }))}
         />
