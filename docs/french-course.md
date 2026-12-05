@@ -13,7 +13,7 @@ The course is in Portuguese and French. Each published week has seven days (Mond
 | 3 | Chez moi | Lessons, review questions, quizzes, written exam, and continuous audio for every day |
 | 4–8 | Later themes | Listed on the page as “Em breve” |
 
-Open a published week from the roadmap. The Play button starts the day on screen. If that day has no audio file, the player says so instead of starting week 1. Weeks 1, 2, and 3 each have one file per day, so playback continues from Sunday of one week into Monday of the next. If the phone had already marked a Sunday as the end of the published audio, Play starts the next published day instead of starting week 1 over. “Segunda desta semana, até o fim” starts Monday of the week on screen and keeps going through later days.
+Open a published week from the roadmap. The Play button starts the day on screen. If that day has no audio file, the player says so instead of starting week 1. Weeks 1, 2, and 3 each have one file per day, so playback continues from Sunday of one week into Monday of the next. If the phone had already marked a Sunday as the end of the published audio, Play starts the next published day instead of starting week 1 over. “Segunda desta semana, até o fim” starts Monday of the week on screen and keeps going through later days. Tap a line in the script to hear that phrase again.
 
 Week 2 covers the days of the week, today / tomorrow / yesterday, and a simple day: morning, work, evening, and `puis`. It does not teach clock time. That stays on the later “Le temps” week. The written exam asks for all seven weekdays, including mardi and jeudi. Friday’s quiz asks for `ma journée`.
 

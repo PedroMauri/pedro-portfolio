@@ -146,7 +146,7 @@ const { week03Exam } = await import(pathToFileURL(join(root, "src/content/french
 const { week01 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week01.ts")).href);
 const { week02 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week02.ts")).href);
 const { week03 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week03.ts")).href);
-const { lessonPlayAction } = await import(pathToFileURL(join(root, "src/lib/lessonPlayAction.ts")).href);
+const { lessonPlayAction, cuePlayPlan } = await import(pathToFileURL(join(root, "src/lib/lessonPlayAction.ts")).href);
 const { dayIdForReviewLabel, examItemsForReviews } = await import(
   pathToFileURL(join(root, "src/lib/frenchReview.ts")).href
 );
@@ -279,6 +279,18 @@ assert.equal(lessonPlayAction({ status: "idle", trackIndex: -1, hasResume: true 
 assert.equal(lessonPlayAction({ status: "idle", trackIndex: -1, hasResume: false }), "play-day");
 assert.equal(lessonPlayAction({ status: "ended", trackIndex: 6, hasResume: false }), "play-day");
 assert.equal(lessonPlayAction({ status: "paused", trackIndex: -1, hasResume: false }), "play-day");
+assert.equal(
+  cuePlayPlan({ trackIndex: 4, loadedWeek: 3, loadedDayId: "tue", targetWeek: 3, targetDayId: "tue" }),
+  "seek",
+);
+assert.equal(
+  cuePlayPlan({ trackIndex: 4, loadedWeek: 3, loadedDayId: "tue", targetWeek: 3, targetDayId: "wed" }),
+  "load",
+);
+assert.equal(
+  cuePlayPlan({ trackIndex: -1, loadedWeek: 0, loadedDayId: "", targetWeek: 3, targetDayId: "mon" }),
+  "load",
+);
 
 assert.equal(dayIdForReviewLabel("Segunda — cumprimentos"), "mon");
 assert.equal(dayIdForReviewLabel("Terça — je m'appelle"), "tue");
