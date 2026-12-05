@@ -11,7 +11,7 @@ const quiz = await import(pathToFileURL(join(root, "src/lib/quizSession.ts")).hr
 
 const { normalizeFrenchAnswer, matchFrenchAnswer, gradeWeekExam, nextExamRecord, nextExamDraft, requiredToPass } = grade;
 const { resumePoint } = resume;
-const { nextQuizSession, quizItemIds } = quiz;
+const { nextQuizSession, quizItemIds, quizSessionFromSaved, quizScore } = quiz;
 
 assert.equal(normalizeFrenchAnswer("  Ça   VA ? "), "ca va");
 assert.equal(normalizeFrenchAnswer("Je m’appelle Pedro."), "je mappelle pedro");
@@ -83,6 +83,27 @@ assert.equal(nextQuizSession(mondaySession, monday), mondaySession);
 const tuesdaySession = nextQuizSession(mondaySession, tuesday);
 assert.deepEqual(tuesdaySession, { itemIds: quizItemIds(tuesday), answers: {}, submitted: false });
 assert.notEqual(tuesdaySession.itemIds, mondaySession.itemIds);
+
+const dayQuiz = [
+  { id: "w3d1-q1", options: ["a", "b", "c"], correctIndex: 1 },
+  { id: "w3d1-q2", options: ["a", "b"], correctIndex: 0 },
+];
+const restored = quizSessionFromSaved(dayQuiz, {
+  answers: { "w3d1-q1": 1, "w3d1-q2": 0, "w2d1-q1": 3, "w3d1-q1-extra": 9 },
+  submitted: true,
+});
+assert.equal(restored.submitted, true);
+assert.deepEqual(restored.answers, { "w3d1-q1": 1, "w3d1-q2": 0 });
+assert.equal(quizScore(dayQuiz, restored.answers), 2);
+const partialQuiz = quizSessionFromSaved(dayQuiz, { answers: { "w3d1-q1": 1 }, submitted: true });
+assert.equal(partialQuiz.submitted, false, "an incomplete quiz is not shown as already graded");
+assert.equal(quizSessionFromSaved(dayQuiz, { answers: { "w3d1-q1": 4 } }).answers["w3d1-q1"], undefined);
+const otherDay = [{ id: "w3d2-q1", options: ["a", "b"] }];
+assert.deepEqual(nextQuizSession(restored, otherDay).answers, {});
+assert.deepEqual(
+  nextQuizSession(restored, otherDay, { answers: { "w3d2-q1": 1 }, submitted: false }).answers,
+  { "w3d2-q1": 1 },
+);
 
 const partial = gradeWeekExam(exam, { a: "Bonjour!", b: "sept", c: "six", d: "Je m’appelle Pedro" });
 assert.equal(partial.score, 3);

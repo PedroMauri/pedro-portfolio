@@ -189,6 +189,10 @@ export function FrenchDayLesson({ week, day, progress, onPatch }: FrenchDayLesso
             value={progress.writingText ?? ""}
             onChange={(event) => onPatch({ writingText: event.target.value })}
             rows={6}
+            lang="fr"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
             placeholder="Escreva aqui…"
             className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
@@ -203,7 +207,16 @@ export function FrenchDayLesson({ week, day, progress, onPatch }: FrenchDayLesso
       <Block title="Quiz do dia (opcional)">
         <QuizBlock
           items={day.quiz}
-          onComplete={(quizScore, quizTotal) => onPatch({ quizDone: true, quizScore, quizTotal })}
+          saved={{ answers: progress.quizAnswers, submitted: progress.quizSubmitted }}
+          onSession={({ answers, submitted, score, total }) =>
+            onPatch({
+              quizAnswers: answers,
+              quizSubmitted: submitted,
+              quizDone: submitted,
+              quizScore: submitted ? score : undefined,
+              quizTotal: submitted ? total : undefined,
+            })
+          }
         />
         <DoneToggle
           checked={Boolean(progress.quizDone)}

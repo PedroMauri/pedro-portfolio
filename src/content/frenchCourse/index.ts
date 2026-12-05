@@ -37,6 +37,9 @@ export type DayProgress = {
   quizDone?: boolean;
   quizScore?: number;
   quizTotal?: number;
+  /** Chosen option index per question, so a reload keeps the day quiz. */
+  quizAnswers?: Record<string, number>;
+  quizSubmitted?: boolean;
   writingText?: string;
 };
 

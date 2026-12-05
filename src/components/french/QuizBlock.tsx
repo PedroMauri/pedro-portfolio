@@ -1,42 +1,49 @@
 import { useMemo, useState } from "react";
 import type { QuizItem } from "@/content/frenchCourse";
-import { nextQuizSession, quizItemIds, type QuizSession } from "@/lib/quizSession";
+import {
+  nextQuizSession,
+  quizScore,
+  quizSessionFromSaved,
+  type QuizSession,
+  type SavedQuiz,
+} from "@/lib/quizSession";
 
 type QuizBlockProps = {
   items: QuizItem[];
-  onComplete?: (score: number, total: number) => void;
+  saved?: SavedQuiz;
+  onSession?: (session: { answers: Record<string, number>; submitted: boolean; score: number; total: number }) => void;
 };
 
-export function QuizBlock({ items, onComplete }: QuizBlockProps) {
-  const [session, setSession] = useState<QuizSession>(() => ({
-    itemIds: quizItemIds(items),
-    answers: {},
-    submitted: false,
-  }));
-  const aligned = nextQuizSession(session, items);
+export function QuizBlock({ items, saved, onSession }: QuizBlockProps) {
+  const [session, setSession] = useState<QuizSession>(() => quizSessionFromSaved(items, saved));
+  const aligned = nextQuizSession(session, items, saved);
   if (aligned !== session) setSession(aligned);
   const { answers, submitted } = aligned;
 
   const score = useMemo(() => {
     if (!submitted) return 0;
-    return items.reduce((acc, item) => {
-      return acc + (answers[item.id] === item.correctIndex ? 1 : 0);
-    }, 0);
+    return quizScore(items, answers);
   }, [answers, items, submitted]);
+
+  function publish(next: QuizSession) {
+    setSession(next);
+    onSession?.({
+      answers: next.answers,
+      submitted: next.submitted,
+      score: next.submitted ? quizScore(items, next.answers) : 0,
+      total: items.length,
+    });
+  }
 
   const allAnswered = items.every((item) => answers[item.id] !== undefined);
 
   function handleSubmit() {
     if (!allAnswered) return;
-    setSession((prev) => ({ ...nextQuizSession(prev, items), submitted: true }));
-    const nextScore = items.reduce((acc, item) => {
-      return acc + (answers[item.id] === item.correctIndex ? 1 : 0);
-    }, 0);
-    onComplete?.(nextScore, items.length);
+    publish({ ...nextQuizSession(session, items, saved), submitted: true });
   }
 
   function handleReset() {
-    setSession((prev) => ({ ...nextQuizSession(prev, items), answers: {}, submitted: false }));
+    publish({ ...nextQuizSession(session, items, saved), answers: {}, submitted: false });
   }
 
   return (
@@ -75,15 +82,13 @@ export function QuizBlock({ items, onComplete }: QuizBlockProps) {
                       checked={selected}
                       disabled={submitted}
                       aria-invalid={wrong || undefined}
-                      onChange={() =>
-                        setSession((prev) => {
-                          const current = nextQuizSession(prev, items);
-                          return {
-                            ...current,
-                            answers: { ...current.answers, [item.id]: index },
-                          };
-                        })
-                      }
+                      onChange={() => {
+                        const current = nextQuizSession(session, items, saved);
+                        publish({
+                          ...current,
+                          answers: { ...current.answers, [item.id]: index },
+                        });
+                      }}
                     />
                     <span className="min-w-0 flex-1">{option}</span>
                     {right ? <span className="text-xs font-medium text-foreground">Certa</span> : null}
