@@ -1,5 +1,6 @@
 import { lessonTracks, meaningAfter, type LessonTrack } from "@/content/frenchCourse/lessonCatalog";
 import { playbackResume } from "@/lib/frenchResume";
+import { cuePlayPlan } from "@/lib/lessonPlayAction";
 
 /**
  * Continuous lesson player.
@@ -521,6 +522,30 @@ export const frenchLessonPlayer = {
       return;
     }
     this.play();
+  },
+  /** Hear one phrase again. Seeks when that day is already loaded. */
+  playAt(week: number, dayId: string, time: number) {
+    const index = indexOf(week, dayId);
+    if (index < 0) {
+      error = "Este dia ainda não tem áudio.";
+      publish(true);
+      return;
+    }
+    const loaded = trackAt(trackIndex);
+    const plan = cuePlayPlan({
+      trackIndex,
+      loadedWeek: loaded?.week ?? 0,
+      loadedDayId: loaded?.dayId ?? "",
+      targetWeek: week,
+      targetDayId: dayId,
+    });
+    const at = Math.max(0, time);
+    if (plan === "seek" && audio?.src) {
+      this.seekTo(at);
+      if (audio.paused) void audio.play();
+      return;
+    }
+    startAt(index, at);
   },
   playDay(week: number, dayId: string) {
     const index = indexOf(week, dayId);

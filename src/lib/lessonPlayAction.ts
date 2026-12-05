@@ -7,6 +7,27 @@ export type LessonPlayAction = "pause" | "resume" | "resume-saved" | "play-day";
  * Continue only resumes audio that is already loaded. Otherwise start the day
  * the person is reading, including after the published audio has ended.
  */
+/**
+ * A line in the script of the day already loaded only needs a seek.
+ * Any other day has to load that file first.
+ */
+export function cuePlayPlan(input: {
+  trackIndex: number;
+  loadedWeek: number;
+  loadedDayId: string;
+  targetWeek: number;
+  targetDayId: string;
+}): "seek" | "load" {
+  if (
+    input.trackIndex >= 0 &&
+    input.loadedWeek === input.targetWeek &&
+    input.loadedDayId === input.targetDayId
+  ) {
+    return "seek";
+  }
+  return "load";
+}
+
 export function lessonPlayAction(input: {
   status: LessonPlayStatus;
   trackIndex: number;

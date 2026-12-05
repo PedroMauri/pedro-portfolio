@@ -4,6 +4,7 @@ import { QuizBlock } from "@/components/french/QuizBlock";
 import { lessonTrackFor } from "@/content/frenchCourse/lessonCatalog";
 import type { CourseDay, DayProgress } from "@/content/frenchCourse";
 import { useFrenchLessonCue } from "@/hooks/useFrenchLessonPlayer";
+import { frenchLessonPlayer } from "@/lib/frenchLessonPlayer";
 
 type FrenchDayLessonProps = {
   week: number;
@@ -58,30 +59,38 @@ function ScriptCue({
   lang,
   section,
   text,
+  onPlay,
 }: {
   active: boolean;
   heading: boolean;
   lang: "pt" | "fr";
   section: keyof typeof sectionLabel;
   text: string;
+  onPlay: () => void;
 }) {
   return (
     <li
       aria-current={active ? "step" : undefined}
-      lang={lang === "fr" ? "fr" : "pt-BR"}
-      className={`scroll-mb-64 rounded-xl border px-4 py-3 text-sm leading-relaxed ${
+      className={`scroll-mb-64 rounded-xl border text-sm leading-relaxed ${
         active ? "border-foreground bg-accent-softer text-foreground" : "border-border bg-card text-foreground"
       }`}
     >
-      {heading ? (
-        <span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-accent-dark">
-          {sectionLabel[section]}
+      <button
+        type="button"
+        onClick={onPlay}
+        lang={lang === "fr" ? "fr" : "pt-BR"}
+        className="w-full rounded-xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+      >
+        {heading ? (
+          <span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-accent-dark">
+            {sectionLabel[section]}
+          </span>
+        ) : null}
+        <span className="mr-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">
+          {lang === "pt" ? "PT" : "FR"}
         </span>
-      ) : null}
-      <span className="mr-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">
-        {lang === "pt" ? "PT" : "FR"}
-      </span>
-      {text}
+        {text}
+      </button>
     </li>
   );
 }
@@ -120,6 +129,7 @@ function DayScript({ week, dayId }: { week: number; dayId: string }) {
             lang={line.lang}
             section={line.section}
             text={line.text}
+            onPlay={() => frenchLessonPlayer.playAt(week, dayId, line.t)}
           />
         );
       })}
@@ -189,6 +199,10 @@ export function FrenchDayLesson({ week, day, progress, onPatch }: FrenchDayLesso
             value={progress.writingText ?? ""}
             onChange={(event) => onPatch({ writingText: event.target.value })}
             rows={6}
+            lang="fr"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
             placeholder="Escreva aqui…"
             className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
@@ -203,7 +217,16 @@ export function FrenchDayLesson({ week, day, progress, onPatch }: FrenchDayLesso
       <Block title="Quiz do dia (opcional)">
         <QuizBlock
           items={day.quiz}
-          onComplete={(quizScore, quizTotal) => onPatch({ quizDone: true, quizScore, quizTotal })}
+          saved={{ answers: progress.quizAnswers, submitted: progress.quizSubmitted }}
+          onSession={({ answers, submitted, score, total }) =>
+            onPatch({
+              quizAnswers: answers,
+              quizSubmitted: submitted,
+              quizDone: submitted,
+              quizScore: submitted ? score : undefined,
+              quizTotal: submitted ? total : undefined,
+            })
+          }
         />
         <DoneToggle
           checked={Boolean(progress.quizDone)}
