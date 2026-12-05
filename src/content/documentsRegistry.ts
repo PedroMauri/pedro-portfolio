@@ -61,6 +61,19 @@ function foldSearch(value: string) {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
+function searchWords(value: string): string[] {
+  return foldSearch(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
+/**
+ * Long words can match inside a label ("permit" in "work permit").
+ * Short words match a whole word, so "id" does not hit "valid" or "identity".
+ */
+function tokenMatches(token: string, words: string[], haystack: string): boolean {
+  if (token.length <= 3) return words.includes(token);
+  return haystack.includes(token);
+}
+
 /**
  * Every word must match, in any order. Accents are ignored.
  * A document past its expiry is findable as "expired" even when the label still says current.
@@ -84,7 +97,8 @@ export function searchDocuments(docs: RegistryDoc[], query: string, today = new 
           status,
         ].join(" "),
       );
-      return tokens.every((token) => haystack.includes(token));
+      const words = searchWords(haystack);
+      return tokens.every((token) => tokenMatches(token, words, haystack));
     }),
     today,
   );

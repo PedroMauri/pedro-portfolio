@@ -65,6 +65,22 @@ assert.equal(phraseMiss.length, 1);
 const accent = searchDocuments(docs, "certidao davi", today);
 assert.deepEqual(accent.map((doc) => doc.id), ["davi-cert"]);
 
+const withId = [
+  ...docs,
+  {
+    id: "pedro-id",
+    person: "pedro",
+    label: "ID",
+    href: "/documents/people/pedro/id-current.pdf",
+    kind: "identity",
+  },
+];
+const idOnly = searchDocuments(withId, "id", today);
+assert.deepEqual(idOnly.map((doc) => doc.id), ["pedro-id"]);
+const notEveryValid = searchDocuments(withId, "id", today);
+assert.equal(notEveryValid.some((doc) => doc.id === "caroline-wp"), false);
+assert.equal(searchDocuments(withId, "pedro id", today)[0].id, "pedro-id");
+
 const validOnly = searchDocuments(docs, "valid caroline", today);
 assert.deepEqual(validOnly.map((doc) => doc.id), ["caroline-wp"]);
 
