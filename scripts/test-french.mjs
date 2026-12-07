@@ -143,9 +143,11 @@ assert.ok(savedRetry.reviews.length > 0);
 const { week01Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week01Exam.ts")).href);
 const { week02Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week02Exam.ts")).href);
 const { week03Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week03Exam.ts")).href);
+const { week04Exam } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week04Exam.ts")).href);
 const { week01 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week01.ts")).href);
 const { week02 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week02.ts")).href);
 const { week03 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week03.ts")).href);
+const { week04 } = await import(pathToFileURL(join(root, "src/content/frenchCourse/week04.ts")).href);
 const { lessonPlayAction, cuePlayPlan } = await import(pathToFileURL(join(root, "src/lib/lessonPlayAction.ts")).href);
 const { dayIdForReviewLabel, examItemsForReviews } = await import(
   pathToFileURL(join(root, "src/lib/frenchReview.ts")).href
@@ -178,8 +180,8 @@ assert.equal(week01Exam.items.length, 33);
 assert.equal(requiredToPass(week01Exam.items.length, week01Exam.passRatio), 25);
 
 const reviewDays = new Set(["tue", "wed", "thu", "fri", "sat", "sun"]);
-const publishedWeeks = [week01, week02, week03].filter((week) => week.published);
-assert.ok(publishedWeeks.length >= 3, "week 3 should be published");
+const publishedWeeks = [week01, week02, week03, week04].filter((week) => week.published);
+assert.ok(publishedWeeks.length >= 4, "week 4 should be published");
 const lessonManifest = JSON.parse(
   readFileSync(join(root, "src/content/frenchCourse/lessonManifest.json"), "utf8"),
 );
@@ -271,7 +273,65 @@ assert.ok(missedHouse.length >= 4);
 assert.equal(dayIdForReviewLabel(missedHouse[0].review), "mon");
 assert.equal(dayIdForReviewLabel("Quarta — mon ma mes"), "wed");
 assert.equal(dayIdForReviewLabel("Sexta — chez moi"), "fri");
+assert.equal(dayIdForReviewLabel("Quarta — o computador"), "wed");
+assert.equal(dayIdForReviewLabel("Quinta — a reunião"), "thu");
+assert.equal(dayIdForReviewLabel("Sexta — ajudar"), "fri");
+assert.equal(dayIdForReviewLabel("Sábado — ensaio"), "sat");
 assert.equal(dayIdForReviewLabel("Semana 2 — a casa"), null);
+
+assert.equal(week04Exam.items.length, 26);
+assert.equal(requiredToPass(week04Exam.items.length, week04Exam.passRatio), 20);
+function acceptsWeek4(id, given) {
+  const item = week04Exam.items.find((row) => row.id === id);
+  assert.ok(item, id);
+  return matchFrenchAnswer(given, item.accept);
+}
+assert.equal(acceptsWeek4("w4-designer", "Je suis designer"), "exact");
+assert.equal(acceptsWeek4("w4-designer", "Je suis le designer"), "miss");
+assert.equal(acceptsWeek4("w4-calgary", "Je travaille a Calgary"), "exact");
+assert.equal(acceptsWeek4("w4-calgary", "Je travaille au Calgary"), "miss");
+assert.equal(acceptsWeek4("w4-bureau", "Je travaille au bureau"), "exact");
+assert.equal(acceptsWeek4("w4-bureau", "Je travaille à la maison"), "miss");
+assert.equal(acceptsWeek4("w4-lebureau", "le bureau"), "exact");
+assert.equal(acceptsWeek4("w4-lebureau", "la bureau"), "miss");
+assert.equal(acceptsWeek4("w4-collegue", "le collègue"), "exact");
+assert.equal(acceptsWeek4("w4-collegue", "la collègue"), "miss");
+assert.equal(acceptsWeek4("w4-colleguef", "la collègue"), "exact");
+assert.equal(acceptsWeek4("w4-moncollegue", "mon collègue"), "exact");
+assert.equal(acceptsWeek4("w4-moncollegue", "ma collègue"), "miss");
+assert.equal(acceptsWeek4("w4-macollegue", "ma collègue"), "exact");
+assert.equal(acceptsWeek4("w4-macollegue", "mon collègue"), "miss");
+assert.equal(acceptsWeek4("w4-nous", "Nous travaillons"), "exact");
+assert.equal(acceptsWeek4("w4-ensemble", "nous travaillons ensemble"), "exact");
+assert.equal(acceptsWeek4("w4-ordinateur", "l'ordinateur"), "exact");
+assert.equal(acceptsWeek4("w4-ordinateur", "la ordinateur"), "miss");
+assert.equal(acceptsWeek4("w4-monordi", "mon ordinateur"), "exact");
+assert.equal(acceptsWeek4("w4-monordi", "ma ordinateur"), "miss");
+assert.equal(acceptsWeek4("w4-ecris", "J'écris un courriel"), "exact");
+assert.equal(acceptsWeek4("w4-ecris", "Je lis un courriel"), "miss");
+assert.equal(acceptsWeek4("w4-lis", "je lis mes courriels"), "exact");
+assert.equal(acceptsWeek4("w4-lis", "j'écris mes courriels"), "miss");
+assert.equal(acceptsWeek4("w4-reunion", "la réunion"), "exact");
+assert.equal(acceptsWeek4("w4-reunion", "le réunion"), "miss");
+assert.equal(acceptsWeek4("w4-jai", "J'ai une réunion"), "exact");
+assert.equal(acceptsWeek4("w4-jai", "Je suis une réunion"), "miss");
+assert.equal(acceptsWeek4("w4-avec", "J'ai une réunion avec ma collègue"), "exact");
+assert.equal(acceptsWeek4("w4-avec", "J'ai une réunion avec mon collègue"), "miss");
+assert.equal(acceptsWeek4("w4-aujourdhui", "Aujourd'hui, j'ai une réunion"), "exact");
+assert.equal(acceptsWeek4("w4-peux", "je peux"), "exact");
+assert.equal(acceptsWeek4("w4-aider", "Je peux vous aider ?"), "exact");
+assert.equal(acceptsWeek4("w4-aider", "Je peux vous aidez"), "miss");
+assert.equal(acceptsWeek4("w4-biensur", "Bien sur"), "exact");
+assert.equal(acceptsWeek4("w4-biensur", "Bonjour"), "miss");
+assert.equal(acceptsWeek4("w4-svp", "Oui, s'il vous plait"), "exact");
+assert.equal(acceptsWeek4("w4-scene", "Je suis designer. Je travaille à Calgary. Je travaille au bureau."), "exact");
+assert.equal(acceptsWeek4("w4-scene", "Je suis designer. Je rentre à la maison."), "miss");
+assert.equal(acceptsWeek4("w4-vais", "Je vais au travail"), "exact");
+assert.equal(acceptsWeek4("w4-vais", "Je rentre à la maison"), "miss");
+const missedWork = examItemsForReviews(week04Exam.items, ["Segunda — o trabalho"]);
+assert.ok(missedWork.length >= 4);
+assert.equal(dayIdForReviewLabel(missedWork[0].review), "mon");
+assert.equal(dayIdForReviewLabel("Semana 2 — o trabalho"), null);
 
 assert.equal(lessonPlayAction({ status: "playing", trackIndex: 1, hasResume: true }), "pause");
 assert.equal(lessonPlayAction({ status: "paused", trackIndex: 1, hasResume: true }), "resume");

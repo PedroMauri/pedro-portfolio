@@ -19,7 +19,7 @@ assert.match(player, /addEventListener\("visibilitychange", saveHidden\)/);
 assert.match(player, /const saveHidden = \(\) => \{[\s\S]*?persist\(false\);[\s\S]*?\}/);
 assert.doesNotMatch(player, /visibilitychange[\s\S]{0,120}\.pause\(/);
 
-assert.ok(Array.isArray(manifest.tracks) && manifest.tracks.length >= 21, "weeks 1 to 3 have 21 lesson files");
+assert.ok(Array.isArray(manifest.tracks) && manifest.tracks.length >= 28, "weeks 1 to 4 have 28 lesson files");
 
 const byWeek = new Map();
 for (const track of manifest.tracks) {
@@ -27,7 +27,7 @@ for (const track of manifest.tracks) {
   list.push(track);
   byWeek.set(track.week, list);
 }
-assert.ok(byWeek.has(1) && byWeek.has(2) && byWeek.has(3), "weeks 1, 2, and 3 are in the lesson manifest");
+assert.ok(byWeek.has(1) && byWeek.has(2) && byWeek.has(3) && byWeek.has(4), "weeks 1 through 4 are in the lesson manifest");
 for (const [week, weekTracks] of byWeek) {
   assert.equal(weekTracks.length, 7, `week ${week} should have 7 days`);
   const monday = weekTracks.find((track) => track.dayId === "mon");

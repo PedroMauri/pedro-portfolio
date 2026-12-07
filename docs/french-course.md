@@ -11,13 +11,16 @@ The course is in Portuguese and French. Each published week has seven days (Mond
 | 1 | Bonjour — primeiro contato | Lessons, quizzes, written exam, and continuous audio for every day |
 | 2 | Ma journée | Lessons, review questions, quizzes, written exam, and continuous audio for every day |
 | 3 | Chez moi | Lessons, review questions, quizzes, written exam, and continuous audio for every day |
-| 4–8 | Later themes | Listed on the page as “Em breve” |
+| 4 | Au travail | Lessons, review questions, quizzes, written exam, and continuous audio for every day |
+| 5–8 | Later themes | Listed on the page as “Em breve” |
 
-Open a published week from the roadmap. The Play button starts the day on screen. If that day has no audio file, the player says so instead of starting week 1. Weeks 1, 2, and 3 each have one file per day, so playback continues from Sunday of one week into Monday of the next. If the phone had already marked a Sunday as the end of the published audio, Play starts the next published day instead of starting week 1 over. “Segunda desta semana, até o fim” starts Monday of the week on screen and keeps going through later days. Tap a line in the script to hear that phrase again.
+Open a published week from the roadmap. The Play button starts the day on screen. If that day has no audio file, the player says so instead of starting week 1. Weeks 1, 2, 3, and 4 each have one file per day, so playback continues from Sunday of one week into Monday of the next. If the phone had already marked a Sunday as the end of the published audio, Play starts the next published day instead of starting week 1 over. “Segunda desta semana, até o fim” starts Monday of the week on screen and keeps going through later days. Tap a line in the script to hear that phrase again.
 
 Week 2 covers the days of the week, today / tomorrow / yesterday, and a simple day: morning, work, evening, and `puis`. It does not teach clock time. That stays on the later “Le temps” week. The written exam asks for all seven weekdays, including mardi and jeudi. Friday’s quiz asks for `ma journée`.
 
 Week 3 is the house and the family: rooms, `j’habite`, `mon` / `ma` / `mes`, `dans` and `sur`, and `chez moi`. It does not teach clock time either. `Ma femme` and `mon fils` are different answers. `Chez moi` is not `je rentre à la maison`. The written exam asks for the room with its article, so `le salon` and `la chambre` stay different.
+
+Week 4 is work in Calgary: `je suis designer` (no article), `au bureau`, `mon collègue` / `ma collègue`, the computer and email, `j’ai une réunion`, and `je peux vous aider`. It does not teach clock time. That stays on the later “Le temps” week. `Je suis designer` is not `je suis le designer`. `Je travaille à Calgary` is not `au Calgary`. `Ma collègue` is not `mon collègue`. `J’ai une réunion` is not `je suis une réunion`. `Je peux vous aider` is not `je peux vous aidez`. The written exam asks for the office with its article, so `le bureau` and `la réunion` stay different.
 
 From Tuesday on, each day quiz includes one review question from an earlier day (id ending in `-rev`).
 
