@@ -15,13 +15,13 @@ Not linked in public navigation. `noindex` + robots disallow.
 |--------|------|--------|
 | Portfolio | `/` | Public site |
 | Private portfolio | `/admin/private-portfolio` | Index of company-specific shares |
-| French | `/study/french` | Weeks 1–3 with continuous audio, quizzes, and written exams. See [french-course.md](./french-course.md) |
+| French | `/study/french` | Weeks 1–4 with continuous audio, quizzes, and written exams. See [french-course.md](./french-course.md) |
 | Immigration | `/immigration` | Index of program folders + documents |
 | Jogo do Henry & Davi | `/admin/jogo/` | Private family game. Files are not in this repo; see [admin-jogo.md](./admin-jogo.md) |
 
 ## French
 
-`/study/french` is the in-page course. Weeks 1, 2, and 3 have continuous audio (one MP3 per day). Week 2 is the days of the week and a daily routine. Week 3 is the house and the family. A missed exam topic can be drilled without replacing the saved score. Details: [french-course.md](./french-course.md).
+`/study/french` is the in-page course. Weeks 1, 2, 3, and 4 have continuous audio (one MP3 per day). Week 2 is the days of the week and a daily routine. Week 3 is the house and the family. Week 4 is work in Calgary: the job, colleagues, email, a meeting, and offering help, still without clock time. A missed exam topic can be drilled without replacing the saved score. Details: [french-course.md](./french-course.md).
 
 ## Immigration
 

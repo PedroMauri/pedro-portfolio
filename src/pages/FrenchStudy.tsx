@@ -211,7 +211,7 @@ export default function FrenchStudy() {
           aria-valuenow={percent}
           aria-label={`Semana ${week.week}: ${completedDays} de ${week.days.length} dias ouvidos`}
         >
-          <div className="h-full rounded-full bg-foreground transition-[width]" style={{ width: `${percent}%` }} />
+          <div className="h-full rounded-full bg-foreground transition-[width] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
         </div>
         <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted">
           {week.goals.map((goal) => (
