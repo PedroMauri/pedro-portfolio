@@ -76,6 +76,7 @@ export function WeekExam({ exam, saved, draft, nextWeek, onDraft, onSave }: Week
                   onChange={(event) => {
                     const next = nextExamDraft(answers, item.id, event.target.value);
                     setAnswers(next);
+                    setGrade(null);
                     onDraft(next);
                   }}
                   autoCapitalize="off"

@@ -30,6 +30,7 @@ The last attempt is stored in this browser (`french-course-progress-v2`). A pass
 
 - **Revisar o que errou** drills only those topics and can open the matching day. It does not change the saved score.
 - Typed exam answers are kept in `examDraft` if the page reloads. A blank field is removed from the draft.
+- Editing an answer hides the correction on that attempt until you grade again. The saved score stays until the next submit. The review drill does the same with its practice score.
 - The day quiz is kept too (`quizAnswers`, `quizSubmitted`). A reload shows the same choices and, if it was already checked, the score. The writing box is French and does not use the phone’s autocorrect.
 - A perfect pass names the next published week. The last published week still says the following audio is not on the site yet.
 

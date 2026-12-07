@@ -71,9 +71,10 @@ export function ReviewDrill({ items, reviews, onOpenDay }: ReviewDrillProps) {
                 <input
                   id={inputId}
                   value={answers[item.id] ?? ""}
-                  onChange={(event) =>
-                    setAnswers((prev) => ({ ...prev, [item.id]: event.target.value }))
-                  }
+                  onChange={(event) => {
+                    setAnswers((prev) => ({ ...prev, [item.id]: event.target.value }));
+                    setGrade(null);
+                  }}
                   autoCapitalize="off"
                   autoCorrect="off"
                   spellCheck={false}
