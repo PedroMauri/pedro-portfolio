@@ -90,7 +90,9 @@ export function QuizBlock({ items, saved, onSession }: QuizBlockProps) {
                         });
                       }}
                     />
-                    <span className="min-w-0 flex-1">{option}</span>
+                    <span className="min-w-0 flex-1" lang="fr">
+                      {option}
+                    </span>
                     {right ? <span className="text-xs font-medium text-foreground">Certa</span> : null}
                     {wrong ? (
                       <span className="text-xs font-medium text-red-600 dark:text-red-400">Errada</span>

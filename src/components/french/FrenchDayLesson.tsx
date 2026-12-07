@@ -78,9 +78,9 @@ function ScriptCue({
       <button
         type="button"
         onClick={onPlay}
-        lang={lang === "fr" ? "fr" : "pt-BR"}
         className="w-full rounded-xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       >
+        <span className="sr-only">Ouvir esta frase. </span>
         {heading ? (
           <span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-accent-dark">
             {sectionLabel[section]}
@@ -89,7 +89,8 @@ function ScriptCue({
         <span className="mr-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">
           {lang === "pt" ? "PT" : "FR"}
         </span>
-        {text}
+        <span lang={lang === "fr" ? "fr" : "pt-BR"}>{text}</span>
+        {active ? <span className="sr-only"> Tocando agora.</span> : null}
       </button>
     </li>
   );
@@ -189,7 +190,7 @@ export function FrenchDayLesson({ week, day, progress, onPatch }: FrenchDayLesso
       <Block title={`Escrita — ${day.writing.title}`}>
         <p className="text-sm leading-relaxed text-muted">{day.writing.prompt}</p>
         {day.writing.example ? (
-          <pre className="mt-3 overflow-x-auto rounded-xl border border-border bg-card px-4 py-3 text-sm whitespace-pre-wrap text-foreground">
+          <pre lang="fr" className="mt-3 overflow-x-auto rounded-xl border border-border bg-card px-4 py-3 text-sm whitespace-pre-wrap text-foreground">
             {day.writing.example}
           </pre>
         ) : null}
